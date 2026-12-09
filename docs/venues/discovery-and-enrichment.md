@@ -1,7 +1,7 @@
 # Venue Discovery, Enrichment and Quality Workflow
 
 ## Scope
-Discover by country, province/region, municipality/district, city/town, locality, pack and named venue/address. Province/region-first is preferred for broad coverage. Where local context applies, priority is current location/target locality → downloaded region → current city → rest of region.
+Discover by country, province/region, municipality/district, city/town/locality, sub-locality (suburb/township/neighbourhood or local equivalent), pack and named venue/address. Support dedicated sub-locality discovery and enrichment rather than treating suburb/township as a free-text filter. Province/region-first is preferred for broad coverage. Where local context applies, priority is current location/target locality → downloaded region → current city → rest of region.
 
 ## Sources
 Use approved official maps/business sources, official business websites and other approved sources. OSM/Overpass is prohibited for venue discovery. Record provider/source ID, URL, retrieval time, terms/licence and observed fields.
@@ -11,6 +11,9 @@ Discover → normalize → deduplicate → geography match → pack eligibility 
 
 ## Needle 3 and Mirage
 Needle 3 is LLM/text reasoning and enrichment: extract text from permitted pages, reconcile evidence, propose categories, identify missing fields and prepare structured candidates. Mirage is vision understanding: image analysis, object detection, segmentation and structured extraction. Mirage is stated as 22 MB; verify actual artifact/runtime/licence. Neither is an authority.
+
+## Geographic enrichment scope
+After a city/locality is selected, the workflow must expose verified child sub-localities and allow a dedicated scope for each one. Example: Africa → South Africa → Mpumalanga → Middelburg → Mhluzi → Food. A township-specific run includes only venues assigned to Mhluzi and active Food memberships; ambiguous or unassigned venue geography is surfaced separately for correction and excluded from the scoped batch by default. City-wide runs may include all child areas but must preview the per-sub-locality distribution and exact scope before execution.
 
 ## Pack-specific enrichment
 Generic venue enrichment is not sufficient. Admins must initiate and review enrichment independently for each of the seven venue packs, using versioned pack profiles and separate membership-level completeness/freshness/review state. Shared canonical fields remain on the venue and use canonical review; pack-only attributes remain scoped to membership. See docs/venue-packs/enrichment-workbench.md.
