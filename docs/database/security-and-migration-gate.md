@@ -15,7 +15,10 @@ Required architecture:
 - Never use user-editable user metadata as authorization source.
 - Authenticated session alone is not sufficient authorization.
 
-## 2. Capability model
+## 2. Platform staff authorization
+Admin Studio uses Supabase Auth for authentication plus a separate protected platform-staff membership and active role assignments. Authorization is independent of Creator Studio, venue claims and venue/event staff. Never treat profiles.is_staff, user-editable metadata, email domain, hidden UI or a URL as sufficient authorization. The role catalogue, capability matrix, geographic/resource scopes, lifecycle and acceptance tests are defined in [Admin Studio Access Control](../security/admin-studio-access-control.md). Implement that as the RBAC source of truth. Resolve authorization server-side for every request and enforce it at the database/API boundary.
+
+## 3. Capability model
 
 Suggested capability families (final matrix requires approval):
 - venues.read
@@ -41,7 +44,7 @@ Suggested capability families (final matrix requires approval):
 
 Role templates are bundles of capabilities. Sensitive operations (staff grants, identity merge, canonical geography change, bulk approval, production publish) require elevated capability and may require a second reviewer.
 
-## 3. RLS and policy requirements
+## 4. RLS and policy requirements
 
 Relevant venue-domain tables surfaced with RLS enabled, but policies require full review before Admin Studio access.
 
@@ -66,7 +69,7 @@ Before privileged writes:
 - Never grant EXECUTE to PUBLIC accidentally on privileged functions.
 - Run current Supabase security/performance/health checks after schema changes.
 
-## 4. Initial live security observations
+## 5. Initial live security observations
 
 The Supabase issue scan returned warnings including:
 - Mutable search_path warnings on multiple public functions.
@@ -76,15 +79,15 @@ The Supabase issue scan returned warnings including:
 
 These are project-wide findings, not proof each affects the Admin Studio venue module. Triage in context. Do not make broad unrelated production changes as part of Admin Studio.
 
-## 5. Audit requirements
+## 6. Audit requirements
 
-Every privileged action records authenticated actor ID, capability/operation, target type and stable ID, before/after values or safe diff, reason/reviewer note, request/correlation ID, timestamp, source workflow/job ID, and approval/rejection/second-reviewer details where applicable.
+Every privileged action records authenticated actor ID, active role assignment(s), evaluated capability and scope, operation, target type and stable ID, before/after values or safe diff, reason/reviewer note, request/correlation ID, timestamp, source workflow/job ID, and approval/rejection/second-reviewer details where applicable. Role creation, assignment, scope changes, expiry, suspension and revocation are also audited.
 
 Audit history must not be editable by ordinary staff. Do not store secrets, raw auth tokens or unnecessary sensitive personal data in audit metadata.
 
 Use existing audit structures only after checking semantics, immutability, write policies and retention. Determine whether audit_logs, venue_intelligence_audit and domain-specific audit tables serve distinct purposes.
 
-## 6. Migration safety
+## 7. Migration safety
 
 Every proposed migration includes:
 1. Problem statement and existing behavior.
@@ -102,12 +105,12 @@ Prefer additive changes: add nullable columns/new relations first; backfill in b
 
 Never replace live canonical venues table, regenerate venue UUIDs, drop/recreate venue tables, delete historical/quarantine tables as cleanup, weaken existing RLS globally, publish AI proposals directly, or run destructive SQL without explicit user approval and verified backup/rollback plan.
 
-## 7. Required verification
+## 8. Required verification
 
 Before release:
 - Schema diff matches reviewed migration.
 - Constraints and indexes validate against real data.
-- RLS/grants tested as anon, ordinary authenticated user, Creator Studio owner/staff, Admin Studio staff with least privilege, and elevated reviewer.
+- RLS/grants tested as anon, ordinary authenticated user, Creator Studio owner/staff, Admin Studio staff with least privilege, each scoped role, cross-scope denial, expired/revoked staff, self-promotion attempts and elevated reviewer.
 - Unauthorized read/write tests fail as expected.
 - Authorized operations succeed only for permitted scopes.
 - Audit events are generated.
@@ -116,7 +119,7 @@ Before release:
 - Existing mobile app and Creator Studio workflows remain functional.
 - Supabase security/performance/health checks rerun and new findings reviewed.
 
-## 8. Gate states
+## 9. Gate states
 
 - **BLOCKED:** live schema/functions/policies/dependencies not fully inspected.
 - **DESIGN READY:** compatibility map and proposed schema changes reviewed.
