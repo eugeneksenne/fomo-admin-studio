@@ -14,7 +14,7 @@ A standalone internal web control plane to govern FOMO's canonical venues, globa
 6. Needle 3 for text reasoning/enrichment; Mirage for image understanding.
 7. Field-level provenance, confidence and human review.
 8. Shared existing Supabase backend and existing mobile data pipeline.
-9. Granular platform-staff capabilities and audit history.
+9. Independent Admin Studio roles, granular capabilities, geographic/resource scopes and audit history.
 10. South African launch with global architecture.
 
 ## Non-goals
@@ -43,6 +43,9 @@ Sources include nightlife venues' official social accounts (especially Facebook/
 ## Ticketing
 Long-term direction: FOMO-native tickets for future FOMO events, with external referrals where allowed. Webtickets is a research target, not a confirmed integration. Verify affiliate/referral eligibility, deep-link attribution, API, inventory, checkout, order status, fees, refunds, settlement, rights and privacy in writing. Referral handoff is not FOMO checkout or ticket issuance. Native ticketing needs separate payment, inventory, QR validation, refunds, fraud and reconciliation specification.
 
+## Admin Studio access control
+Admin Studio has an independent staff-only RBAC system using Supabase Auth for identity and a separate protected platform-staff membership, role, capability and scope model. Role templates include Super Admin, Platform Admin, Geography Manager, Venue Manager, Pack & Enrichment Manager, Event Manager/Publisher, Moderator, Support Agent, Read-only Analyst and Security Auditor. Assignments are least-privilege and scoped by module, geography and/or resource. Creator Studio and venue staff roles never grant Admin Studio access. See [Admin Studio Access Control](security/admin-studio-access-control.md).
+
 ## Backend/security
 Existing Supabase is intended shared system of record. Inspect live schema, migrations, RLS, functions, triggers, Realtime and storage before implementation. Admin capabilities separate from Creator Studio. Resolve known security concerns around SECURITY DEFINER, RLS bypass, profile self-promotion, privileged functions and hard-delete protection before privileged production access. No service-role key in browser.
 
@@ -53,7 +56,7 @@ Approved changes must flow through existing Supabase and .fmo pipeline. Ordinary
 Keep raw source observations separate from accepted canonical fields. Idempotent ingestion/publishing. UTC instants plus IANA timezone for events. Soft-delete/archive by default. Preserve lineage and audit. Respect source terms, privacy and retention.
 
 ## Status
-Confirmed: separate app/repo; global; South Africa initial; seven packs; no OSM/Overpass venue discovery; canonical venues; regional event discovery; human review; unclaimed/public-place event publishing; Needle 3/Mirage roles; Supabase shared; granular staff permissions; .fmo incremental sync requirement.
+Confirmed: separate app/repo; global; South Africa initial; seven packs; no OSM/Overpass venue discovery; canonical venues; regional event discovery; human review; unclaimed/public-place event publishing; Needle 3/Mirage roles; Supabase shared; independent Admin Studio RBAC with granular scoped staff permissions; .fmo incremental sync requirement.
 Proposed: Next.js baseline, exact tables/routes/queue topology.
 Research required: Webtickets terms/API; country-specific geographic datasets/licences; model runtimes/licences; actual production schema.
 Blocked: privileged production access until security findings remediated; unreviewed migrations; AI auto-publish.
