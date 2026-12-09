@@ -23,3 +23,7 @@ Dashboard metrics must come from actual data and show an "as of" time. Never har
 
 ## Venue Pack Enrichment
 Dedicated Pack Enrichment Workbench: select country/geography from municipality down to suburb/township/sub-locality and one or more packs; municipality-wide discovery and enrichment must group results by descendant locality; filter candidates by missing fields, stale data, confidence, status and source; run pack-specific discovery/enrichment jobs; inspect Needle 3 text findings and Mirage image findings; compare evidence; approve/edit/reject per field or membership; bulk-process only safe, reversible actions; track coverage and freshness per pack. This is distinct from generic venue enrichment.
+
+## Database implementation prerequisite
+
+The Live Venue Data Explorer and all privileged venue/geography/pack workflows are blocked until GLM 5.3 completes the mandatory Database Structure Gate in [docs/database/README.md](../database/README.md). Use the live Supabase inventory and venue-domain model; never invent tables or create a second source of truth. The initial read-only inspection is documented, but the gate remains BLOCKED pending complete dependency/security inspection and an approved migration plan.
