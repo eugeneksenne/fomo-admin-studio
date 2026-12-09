@@ -33,6 +33,8 @@ Conceptual path: Continent → Country → configurable administrative areas →
 One canonical physical venue ID; separate many-to-many pack membership. A venue can belong to multiple packs if it independently qualifies. Packs: Nightlife, Food, Prep, Travel, Wellness, Attractions, Utilities. Binding exclusions: supermarkets, general retail and pharmacies are not Prep; places of worship are excluded from Attractions; no catch-all pack. Existing target: at least 100 eligible venues per pack per target city/market, without padding counts or lowering quality.
 
 ## Discovery/enrichment
+Admin Studio must provide independent, pack-specific enrichment for all seven packs. Each venue-pack membership has its own enrichment profile, required fields, evidence, confidence, freshness and review state; shared canonical venue fields remain single-source and are reviewed centrally. See docs/venue-packs/enrichment-workbench.md.
+
 Approved official maps/business sources, official business sites and other approved sources only. OSM/Overpass is prohibited for venue discovery. Preserve source ID/URL, retrieval time, observed values, confidence, evidence and reviewer decisions. Enrichment priority where applicable: current location/target locality → downloaded region → current city → rest of region. Re-enrich venue data after 30 days; do not trust indefinitely. Needle 3 is text/LLM reasoning; Mirage is vision. Neither is an authority. Human review for uncertain/high-impact changes.
 
 ## Events

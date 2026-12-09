@@ -12,6 +12,9 @@ Discover → normalize → deduplicate → geography match → pack eligibility 
 ## Needle 3 and Mirage
 Needle 3 is LLM/text reasoning and enrichment: extract text from permitted pages, reconcile evidence, propose categories, identify missing fields and prepare structured candidates. Mirage is vision understanding: image analysis, object detection, segmentation and structured extraction. Mirage is stated as 22 MB; verify actual artifact/runtime/licence. Neither is an authority.
 
+## Pack-specific enrichment
+Generic venue enrichment is not sufficient. Admins must initiate and review enrichment independently for each of the seven venue packs, using versioned pack profiles and separate membership-level completeness/freshness/review state. Shared canonical fields remain on the venue and use canonical review; pack-only attributes remain scoped to membership. See docs/venue-packs/enrichment-workbench.md.
+
 ## Refresh
 Existing rule: re-enrich venue data after 30 days, not indefinitely. Source updates may trigger earlier review. Track last enriched, last verified and next due separately.
 
