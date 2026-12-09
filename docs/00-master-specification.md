@@ -57,3 +57,7 @@ Confirmed: separate app/repo; global; South Africa initial; seven packs; no OSM/
 Proposed: Next.js baseline, exact tables/routes/queue topology.
 Research required: Webtickets terms/API; country-specific geographic datasets/licences; model runtimes/licences; actual production schema.
 Blocked: privileged production access until security findings remediated; unreviewed migrations; AI auto-publish.
+
+## Mandatory database structure gate
+
+Before implementing Live Venue Data Explorer, venue CRUD, pack membership writes, enrichment publishing, geography editing or any privileged database workflow, GLM 5.3 must complete and obey the database specification in [docs/database/README.md](database/README.md). This includes the inspected live Supabase inventory, venue logical data model, RLS/security requirements, compatibility mapping, migration plan and explicit approval gate. Existing Supabase remains the single source of truth. No parallel venue database, guessed schema, destructive migration, or direct AI-to-production writes are permitted. The initial live inspection is documented in docs/database/live-supabase-inventory.md; the gate remains BLOCKED until the remaining functions, triggers, grants, policies, Realtime, storage and app/worker dependencies are inspected.
