@@ -16,12 +16,12 @@ Admin Studio is staff-only and has an independent role-based access control (RBA
 
 ## 2. Role catalogue
 
-These are role templates, not hard-coded UI personas. Every assignment must specify scope; none except explicitly approved Super Admin assignments is inherently global.
+These are role templates, not hard-coded UI personas. Every assignment must specify scope; none except explicitly approved Super User assignments is inherently global.
 
 | Role | Responsibility | Default authority |
 |---|---|---|
-| Super Admin | Platform governance, staff access and critical settings | Global, full administrative authority; strongest authentication and second-person controls |
-| Platform Admin | Day-to-day platform operations | Approved modules and assigned market/global scope; cannot grant Super Admin or change foundational security controls by default |
+| Super User | Platform governance, staff access and critical settings | Global, full administrative authority; strongest authentication and second-person controls |
+| Platform Admin | Day-to-day platform operations | Approved modules and assigned market/global scope; cannot grant Super User or change foundational security controls by default |
 | Geography Manager | Geographic hierarchy, boundaries, aliases and locality mappings | Assigned countries/regions; propose changes, separately approve high-impact canonical changes |
 | Venue Manager | Canonical venue quality, identity, duplicates and claim oversight | Assigned geography; only explicitly granted review/approval actions |
 | Pack & Enrichment Manager | Pack rules, enrichment jobs, membership review and coverage | Assigned packs and geography; bulk approval requires explicit capability |
@@ -32,6 +32,12 @@ These are role templates, not hard-coded UI personas. Every assignment must spec
 | Security Auditor | Staff access, security events and audit history | Read-only security/audit scope; cannot alter audited records or grant access |
 
 Launch may use a subset, but must not collapse staff authorization into one global is_staff boolean. Adding a module must not silently broaden existing roles.
+
+### Owner-level Super User bootstrap
+
+The platform owner-designated initial account uses the **Super User** role. It is the highest platform-owner authorization tier with global platform scope. It must be provisioned only through a controlled server-side bootstrap bound to the owner's verified Supabase Auth UUID. Never infer the owner from email domain, display name, consumer profile metadata, venue ownership or client-supplied claims. If the verified UUID or safe authorization infrastructure is unavailable, leave provisioning pending rather than granting the role to another account.
+
+Super User grants and critical security changes require a second distinct approver or a documented emergency process with immutable audit and retrospective review. Super User cannot bypass authentication, authorization enforcement, audit, database gates or migration approval. Require strong authentication and fresh re-authentication for high-risk actions before production activation. Use a stable internal role identifier such as `super_user`; do not retain the former "Super Admin" label in UI.
 
 ## 3. Granular capability catalogue
 
@@ -74,7 +80,7 @@ Use canonical geography IDs and verified parent-child relationships, never free-
 
 Staff & Security must support invitations, acceptance, multiple role assignments, module/resource and geographic scopes, start/expiry dates, grantor, approver, reason, review date, effective-permission explanation, access review, suspension, immediate revocation, expiry and reinstatement through a fresh authorized grant.
 
-No self-invitation, self-approval, self-promotion or self-grant. Super Admin grants, changes to Super Admin, global Platform Admin grants and designated critical security changes require a second distinct authorized approver. Revocation must take effect on the next authorization check and invalidate/reject active privileged operations where technically possible. Keep at least two independently controlled Super Admin accounts for continuity.
+No self-invitation, self-approval, self-promotion or self-grant. Super User grants, changes to Super User, global Platform Admin grants and designated critical security changes require a second distinct authorized approver. Revocation must take effect on the next authorization check and invalidate/reject active privileged operations where technically possible. Keep at least two independently controlled Super User accounts for continuity.
 
 ## 6. Separation of duties
 
@@ -123,4 +129,4 @@ Before enabling staff access, remediate the profile self-promotion/global-boolea
 
 ## 11. Launch decisions still required
 
-Confirm initial staff roster, which templates are needed on day one, MFA/passkey requirements for Super Admin/Platform Admin, exact second-approver policy and whether support/audit exports are enabled. These configuration decisions do not weaken the baseline security requirements.
+Confirm initial staff roster, which templates are needed on day one, MFA/passkey requirements for Super User/Platform Admin, exact second-approver policy and whether support/audit exports are enabled. These configuration decisions do not weaken the baseline security requirements.
