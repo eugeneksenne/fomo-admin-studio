@@ -12,6 +12,7 @@ Standalone, secure, responsive web operations platform for the FOMO ecosystem.
 - [Needle 3 and Mirage](docs/ai/needle3-and-mirage.md)
 - [Supabase integration](docs/backend/supabase-integration.md)
 - [Admin Studio access control](docs/security/admin-studio-access-control.md)
+- [GLM 5.3 build handoff](docs/implementation/GLM-5.3-build-handoff.md)
 - [Structure Gate](docs/implementation/structure-gate.md)
 
 This repository owns Admin Studio and its specifications. The FOMO Android app remains separate. Both use the existing FOMO backend through reviewed contracts.
