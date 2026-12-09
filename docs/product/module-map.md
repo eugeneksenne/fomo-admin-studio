@@ -12,13 +12,13 @@
 9. AI Workspace — Needle 3/Mirage runs, evidence, confidence and human decisions.
 10. Moderation — approved scoped content/account actions.
 11. Advertising — campaigns/placements subject to FOMO privacy rules.
-12. Staff & Security — capabilities, access review, audit.
+12. Staff & Security — staff directory, invitations, role templates, granular permissions, country/region/resource scopes, approvals, access reviews, suspension/revocation and audit.
 13. System — jobs, integrations, sync and health.
 
 ## Shared patterns
 Global hierarchical geography selector with explicit municipality selection (metro, district and local municipality where applicable), drilling into child localities and then verified suburbs, townships, neighbourhoods and other sub-localities; supports municipality-wide, city-wide or dedicated sub-locality scopes; pack selector for pack workflows; search by canonical ID/name/source ID/address; filters for lifecycle, verification, source, confidence and freshness; detail view with accepted data, raw observations, evidence and change history; review queue with approve/reject/request evidence/merge/split/defer; confirmation and reason for high-impact actions.
 
-Dashboard metrics must come from actual data and show an "as of" time. Never hardcode fake counts. Navigation visibility is derived from capabilities, but every API and database action enforces permissions independently.
+Dashboard metrics must come from actual data and show an "as of" time. Never hardcode fake counts. Navigation visibility is derived from active role assignments and capabilities, but every API and database action enforces permissions independently. Staff may hold multiple roles; every assignment has explicit geographic/resource scope and optional expiry. Global access is never implied.
 
 
 ## Venue Pack Enrichment
