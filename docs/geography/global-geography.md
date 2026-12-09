@@ -3,7 +3,7 @@
 **Global architecture confirmed; final schema and data sources require live-backend review.**
 
 ## Hierarchy
-Conceptual path: Continent → Country → configurable Administrative Area(s) → Locality → Sub-locality → Venue.
+Conceptual path: Continent → Country → configurable Administrative Area(s) → Locality (city/town/village) → Sub-locality (suburb/township/neighbourhood/ward or local equivalent) → Venue. Admin selection must expose every available verified child area, including suburbs and townships, after a city/locality is selected.
 
 South African example: Africa → South Africa → Gauteng → City of Tshwane Metropolitan Municipality → Pretoria → Hatfield → venue. Tshwane is a metropolitan municipality containing Pretoria and other localities. Do not model Pretoria as a municipality or assume a city and municipality are interchangeable.
 
@@ -35,7 +35,9 @@ A unified typed geographic-area table is a viable design, but inspect existing s
 Support country → province → district municipality or metropolitan municipality → local municipality where applicable → locality/city/town → suburb/township → venue. Metro municipalities do not have a district municipality parent. The model must support metro and district/local municipality branches.
 
 ## Admin workflows
-Country management; administrative-level configuration; searchable hierarchy tree; source import preview; column/level mapping; duplicate/parent-conflict review; geometry preview; merge/rename/deprecate with referential integrity; counts of venues/events/packs; coverage gaps.
+Country management; administrative-level configuration; searchable hierarchy tree; drill-down from city/locality into verified suburbs, townships, neighbourhoods and other sub-localities; source import preview; column/level mapping; duplicate/parent-conflict review; geometry preview; merge/rename/deprecate with referential integrity; counts of venues/events/packs; coverage gaps.
+
+Geography selectors must support selecting a parent area (for example all of Middelburg) or a specific child sub-locality (for example Mhluzi). A sub-locality is a first-class enrichment scope, not merely a text search or address filter. South African example workflow: Africa → South Africa → Mpumalanga → the authoritative municipality/locality hierarchy for Middelburg → Mhluzi. Resolve the exact municipality/locality parent chain from approved geographic data and live canonical geography; do not hardcode an assumed municipality relationship.
 
 ## Data sources
 Prefer authoritative government, national mapping agency, statistical office and municipal datasets. Record publisher, dataset/version, retrieval date, licence, geographic scope and checksum. Confirm commercial redistribution rights. OSM/Overpass is not an approved venue discovery source; this does not authorise copying OSM data into FOMO.
