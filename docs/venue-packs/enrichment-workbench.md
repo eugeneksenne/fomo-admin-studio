@@ -11,10 +11,12 @@ A venue can be enriched for Nightlife without automatically enriching its Food m
 
 ## 2. Admin workflows
 - Open Venue Packs → select a pack → Enrichment Workbench.
-- Scope by continent/country, province/region, municipality/district, city/town/locality, sub-locality (including suburb, township, neighbourhood or local equivalent) and optional named venue.
+- Scope by continent/country, province/region, municipality (metropolitan, district or local, as applicable), city/town/locality, sub-locality (including suburb, township, neighbourhood or local equivalent) and optional named venue.
+- Municipality is a first-class discovery and enrichment scope, not just a parent label. Admins can select a municipality plus a pack to discover/view eligible venues across its entire area, then drill down into child localities and sub-localities.
+- For South Africa, support the correct metro branch or district → local municipality branch. Example for Middelburg: Africa → South Africa → Mpumalanga → Nkangala District Municipality → Steve Tshwete Local Municipality → Middelburg → Mhluzi → Food. Validate this chain against authoritative geography records before using it in production.
 - After selecting a city/locality, expose its verified child sub-localities in a searchable hierarchical picker. The admin can select the whole city/locality or one/multiple specific sub-localities. Example: Africa → South Africa → Mpumalanga → Middelburg → Mhluzi → Food.
 - Selecting a sub-locality plus a pack returns only live canonical venues whose verified geographic assignment falls within that sub-locality and whose active pack membership matches the selected pack. Show unassigned/ambiguous geography separately; never silently include it in a township-specific batch.
-- A city-wide scope includes its child sub-localities, but the UI must make the scope explicit and show counts by sub-locality before a batch is started. A sub-locality run must not spill into neighbouring areas or silently broaden to the parent city.
+- A municipality-wide scope includes eligible descendants throughout its verified administrative hierarchy; a city-wide scope includes its child sub-localities. The UI must make the selected scope explicit and show counts grouped by municipality/locality/sub-locality before a batch is started. A sub-locality run must not spill into neighbouring areas or silently broaden to the parent city.
 - Support selecting a sub-locality without a pack for general venue inspection, and selecting a pack without a sub-locality for city-wide pack work.
 - Filter membership rows: not enriched, missing required fields, stale (30+ days), low confidence, conflicting evidence, failed job, awaiting review, verified/complete.
 - Select one venue, selected candidates or a geographic batch.
