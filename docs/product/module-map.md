@@ -16,10 +16,10 @@
 13. System — jobs, integrations, sync and health.
 
 ## Shared patterns
-Global country/region/locality selector; pack selector for pack workflows; search by canonical ID/name/source ID/address; filters for lifecycle, verification, source, confidence and freshness; detail view with accepted data, raw observations, evidence and change history; review queue with approve/reject/request evidence/merge/split/defer; confirmation and reason for high-impact actions.
+Global hierarchical geography selector that drills from city/locality into verified suburbs, townships, neighbourhoods and other sub-localities; supports parent-wide or dedicated sub-locality scopes; pack selector for pack workflows; search by canonical ID/name/source ID/address; filters for lifecycle, verification, source, confidence and freshness; detail view with accepted data, raw observations, evidence and change history; review queue with approve/reject/request evidence/merge/split/defer; confirmation and reason for high-impact actions.
 
 Dashboard metrics must come from actual data and show an "as of" time. Never hardcode fake counts. Navigation visibility is derived from capabilities, but every API and database action enforces permissions independently.
 
 
 ## Venue Pack Enrichment
-Dedicated Pack Enrichment Workbench: select country/geography and one or more packs; filter candidates by missing fields, stale data, confidence, status and source; run pack-specific discovery/enrichment jobs; inspect Needle 3 text findings and Mirage image findings; compare evidence; approve/edit/reject per field or membership; bulk-process only safe, reversible actions; track coverage and freshness per pack. This is distinct from generic venue enrichment.
+Dedicated Pack Enrichment Workbench: select country/geography down to suburb/township/sub-locality and one or more packs; filter candidates by missing fields, stale data, confidence, status and source; run pack-specific discovery/enrichment jobs; inspect Needle 3 text findings and Mirage image findings; compare evidence; approve/edit/reject per field or membership; bulk-process only safe, reversible actions; track coverage and freshness per pack. This is distinct from generic venue enrichment.
