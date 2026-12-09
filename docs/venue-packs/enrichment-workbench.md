@@ -11,7 +11,11 @@ A venue can be enriched for Nightlife without automatically enriching its Food m
 
 ## 2. Admin workflows
 - Open Venue Packs → select a pack → Enrichment Workbench.
-- Scope by continent/country, province/region, municipality/district, city/locality and optional named venue.
+- Scope by continent/country, province/region, municipality/district, city/town/locality, sub-locality (including suburb, township, neighbourhood or local equivalent) and optional named venue.
+- After selecting a city/locality, expose its verified child sub-localities in a searchable hierarchical picker. The admin can select the whole city/locality or one/multiple specific sub-localities. Example: Africa → South Africa → Mpumalanga → Middelburg → Mhluzi → Food.
+- Selecting a sub-locality plus a pack returns only live canonical venues whose verified geographic assignment falls within that sub-locality and whose active pack membership matches the selected pack. Show unassigned/ambiguous geography separately; never silently include it in a township-specific batch.
+- A city-wide scope includes its child sub-localities, but the UI must make the scope explicit and show counts by sub-locality before a batch is started. A sub-locality run must not spill into neighbouring areas or silently broaden to the parent city.
+- Support selecting a sub-locality without a pack for general venue inspection, and selecting a pack without a sub-locality for city-wide pack work.
 - Filter membership rows: not enriched, missing required fields, stale (30+ days), low confidence, conflicting evidence, failed job, awaiting review, verified/complete.
 - Select one venue, selected candidates or a geographic batch.
 - Preview eligible records, expected source/model operations, rate limits and estimated work before starting.
@@ -81,7 +85,7 @@ Proposed capabilities: pack_enrichment.read, pack_enrichment.configure, pack_enr
 
 ## 10. Acceptance criteria
 1. Admin can select any of the seven packs and enrich its memberships independently.
-2. Admin can scope work by country and administrative geography down to locality.
+2. Admin can scope work by country and administrative geography down to verified sub-locality, including suburbs and townships; city-wide and sub-locality-only scopes are both supported.
 3. The same venue can have distinct enrichment status for different pack memberships.
 4. Pack-specific fields and validations are driven by versioned pack profiles.
 5. Shared canonical changes are reviewed at canonical level and propagate to memberships.
