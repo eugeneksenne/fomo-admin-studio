@@ -318,3 +318,55 @@ Deliver working software, not more specification documents.
 - Desktop and mobile screenshots and a short owner test script are delivered.
 
 **Do not stop after another planning document. Implement the application and report what is genuinely connected, what is in preview, and what backend contract remains.**
+
+
+## 5.7 Add a venue anywhere in the world
+
+**Owner requirement:** An authorised administrator can create a venue candidate at any supported geographic location worldwide, even when the venue is not already present in Findlyts and even when the locality has no existing venue coverage.
+
+Provide a first-class **Add venue** action in the Venues workspace and from Discover Venues results. The workflow must support:
+
+1. Search/select country, then the country's configured administrative hierarchy; allow a locality or address search without requiring every hierarchy level to be preconfigured.
+2. Enter venue name and optional branch name, address, map pin/coordinates, official website, public phone and official social URLs.
+3. Place a pin or adjust coordinates on a world map; reverse-geocode only through an approved provider. Address/geocoding results are suggestions, not verified facts.
+4. Select one or more of the seven installed venue packs. Show each pack's eligibility rules and required fields before selection. A venue may qualify for multiple packs, each with its own membership profile.
+5. Enter pack-specific details using the installed pack form, attach source evidence and official media references, and see missing/uncertain fields.
+6. Run duplicate matching globally using name, branch, domain, phone, address, provider IDs and spatial proximity. Show possible matches side by side; never silently merge or create a duplicate.
+7. Save as a clearly labelled local preview if no secure candidate-persistence contract exists, or persist a candidate through a verified staging API. Only after authorised review may it become canonical and receive approved pack memberships.
+
+A venue may be created with incomplete optional details and unresolved geography; those gaps must remain explicit. Do not fabricate a municipality, locality, address, phone, hours or coordinates. The workflow must distinguish venue location from a mobile/service-area business and support country-specific address formats. The initial South African market must not constrain country selection or validation.
+
+### Global Add Venue acceptance
+- Add Venue is reachable from the global Venues workspace without first selecting a city.
+- Every country in the installed country/geography catalogue can be selected; countries or localities not yet mapped can be recorded as unresolved candidates with coordinates/address evidence.
+- A map pin can locate a venue anywhere on Earth, subject to provider coverage and coordinate validation.
+- Pack selection loads the installed pack definition immediately, without a network download or administrator setup.
+- Multi-pack selection creates separate proposed memberships against one venue identity.
+- Duplicate review occurs before canonical creation.
+- Preview and candidate persistence states are honest and visible; canonical creation and .fmo publication require verified authorised server contracts.
+
+## 5.8 Venue pack specifications are pre-installed
+
+The seven approved pack specifications are shipped with the Admin Studio application as a versioned, built-in registry. They are available immediately after installation and do not depend on Supabase seed data, a remote configuration fetch, an administrator upload or a manual setup wizard.
+
+Installed packs:
+1. Nightlife
+2. Food
+3. Prep
+4. Travel
+5. Wellness
+6. Attractions
+7. Utilities
+
+Each installed pack must include a stable immutable pack ID, display name, purpose, eligible types, exclusions, category/subcategory definitions, required/optional fields, field labels/help, validation rules, source/evidence requirements, image/rights guidance, freshness defaults, review thresholds and country-specific terminology extension points. The registry has a semantic version and schema version. Store canonical category IDs separately from translated labels.
+
+The application must:
+- Bundle the complete registry and schemas in its deployable assets and expose them to every relevant workflow at first launch.
+- Render pack selection, venue creation, discovery, enrichment, review and coverage screens from the registry rather than hardcoded per-screen copies.
+- Work offline for pack definitions and form validation; live discovery, geocoding, AI and persistence naturally require their respective connected services.
+- Show installed registry version and update availability. Registry upgrades are application releases or explicitly approved signed configuration updates with compatibility checks; never silently change category meaning.
+- Allow authorised country-specific terminology/field extensions without replacing the seven global pack identities or creating an ungoverned catch-all.
+- Include a built-in pack catalogue/reference screen so admins can inspect each pack's rules and fields.
+- Include tests proving all seven packs are present immediately after a clean install and their schemas load without a backend call.
+
+Pack rules remain binding: supermarkets, general retail and pharmacies are not Prep; places of worship are excluded from Attractions; Utilities is not a catch-all; no OSM/Overpass venue discovery.
