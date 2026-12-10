@@ -45,3 +45,9 @@ Read [AGENTS.md](AGENTS.md). Build the actual application in this repository. Do
 
 ## Integration labels
 **Connected** = tested end-to-end against a real contract. **Preview** = UI/validation works but no persistence or production side effect. **Awaiting backend contract** = named operation lacks a verified secure contract. **Blocked** = unsafe or incompatible. Never mislabel these states.
+
+
+## Global venue creation and installed packs
+- Add venues anywhere globally through country/geography selection, address search or a world-map pin, including locations not yet represented in the venue dataset.
+- All seven venue pack specifications are pre-installed and bundled with Admin Studio; no setup, remote seed or manual upload is required.
+- See [Global Add Venue and Pre-installed Pack Requirements](docs/PRODUCT-BUILD-SPEC.md#57-add-a-venue-anywhere-in-the-world) and [UX workflow](docs/ui/admin-studio-ux-design.md#10-global-add-venue--primary-action).
