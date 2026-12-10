@@ -28,3 +28,31 @@ Target at least 100 eligible venues per pack per target city/market. Quality ove
 
 ## QA
 Duplicate physical venue; wrong branch/address; geography mismatch; wrong pack; closure/staleness; invalid official website/social profile; unsupported phone/hours/services; missing media rights; conflicting evidence; poor geocode; business/public-place type mismatch.
+
+## Owner decision: geography-first venue discovery is the primary Add Venue workflow
+
+This section supersedes any earlier wording or UI interpretation that makes manual venue entry the primary Add Venue action. The primary action is to discover venues from an administrator-selected geographic area. Manual venue creation is a secondary action for a genuine missing venue or an approved exception.
+
+### Primary workflow
+1. Open Venues and choose Discover venues (also available as the primary action in the venue workspace).
+2. Select the discovery geography using the shared global geography selector: country → configured administrative levels (including municipality where applicable) → city/town/locality → optional township/suburb/neighbourhood.
+3. Choose whether to search the selected area and all eligible descendants or only the exact selected locality/sub-locality. The scope summary must show the effective area and descendant inclusion.
+4. Select one or more of the seven built-in venue packs: Nightlife, Food, Prep, Travel, Wellness, Attractions and Utilities. Pack definitions and exclusions come from the installed pack registry.
+5. Choose approved venue source families/providers. Basic defaults should be sensible; advanced source controls are optional and must not block a normal discovery run.
+6. Select Discover venues. The system searches permitted open-web/provider sources for venues in that geographic scope; the administrator does not need to know or enter venue names.
+7. Normalize and group findings by locality/sub-locality; match geography; classify pack eligibility; detect likely duplicates; capture source evidence and field-level confidence; then present candidate results for review.
+8. The administrator can inspect evidence, compare possible duplicates, correct geography/pack assignments, enrich missing fields, and approve or reject candidates. Approval and canonical creation are separate from discovery.
+
+### Candidate result requirements
+Each candidate must show, where available: venue and branch name; locality/sub-locality; address or location; eligible pack(s); source publisher/provider and clickable source URL; retrieval time; evidence for key fields; official website/contact only when sourced; image/media provenance and rights state; completeness; confidence; duplicate warnings; unresolved conflicts; and current lifecycle/review status. Clearly distinguish sourced facts, model-extracted proposals, manually supplied values, missing values and conflicting values.
+
+### Manual venue creation (secondary)
+Provide a clearly secondary action such as Add venue manually for a venue that discovery did not find, a location with poor source coverage, or an authorised exception. It must use the same canonical geography selector and installed pack registry, support unresolved geography candidates without fabricating parent relationships, collect provenance for supplied facts, and run duplicate matching before any canonical creation. Manual entry must not be presented as the normal way to populate an area.
+
+### Operational safeguards
+- Search only approved sources and respect provider terms, access controls, rate limits, attribution, retention and redistribution rights.
+- OSM/Overpass is prohibited for venue discovery.
+- Search results and AI output are leads, not canonical facts. Never auto-publish or silently create/merge canonical venues.
+- A discovery job must record its exact geography scope, descendant policy, packs, source configuration, requester, timestamps, idempotency key and outcome.
+- Show real job state and result counts; do not simulate progress or claim coverage where no source search occurred.
+- An empty result is a valid outcome and must include source coverage/limitations rather than fabricated candidates.
