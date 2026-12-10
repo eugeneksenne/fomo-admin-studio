@@ -52,3 +52,6 @@ Read [AGENTS.md](AGENTS.md). Build the actual application in this repository. Do
 - Add venues anywhere globally through country/geography selection, address search or a world-map pin, including locations not yet represented in the venue dataset.
 - All seven venue pack specifications are pre-installed and bundled with Admin Studio; no setup, remote seed or manual upload is required.
 - See [Global Add Venue and Pre-installed Pack Requirements](docs/PRODUCT-BUILD-SPEC.md#57-add-a-venue-anywhere-in-the-world) and [UX workflow](docs/ui/admin-studio-ux-design.md#10-global-add-venue--primary-action).
+
+## Owner build decision — full-stack application, not a demo
+Build the complete application from scratch as one integrated full-stack product. The owner rejects phases, demos, prototypes, mock dashboards, fixture-only shells and staged read-only handoffs. Follow [the current GLM full-stack build order](docs/implementation/GLM-5.3-build-handoff.md). Earlier phase-based handoffs and roadmap are superseded. The database/security gate remains mandatory for production mutations, but may gate only the affected operation—not the rest of the application.
