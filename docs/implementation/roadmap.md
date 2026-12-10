@@ -1,29 +1,29 @@
-# Implementation Roadmap
+# Full-Stack Product Delivery Standard
 
-## Phase 0 — Specification/discovery
-Read specs; inspect mobile/docs repos; read-only Supabase inventory; complete Structure Gate; approve ERD, contracts, capability matrix and security plan.
-Exit: owner-approved architecture, no unresolved critical security blockers.
+This is not a phased roadmap. The owner has explicitly rejected phase-based demos, prototypes, shells and milestone handoffs. Build the complete Admin Studio as one integrated full-stack application.
 
-## Phase 1 — Secure foundation
-Scaffold standalone web app; auth shell; staff capability resolution; navigation/layout/design tokens; audit foundation; server guards; lint/typecheck/tests/build.
-Exit: secure shell; unauthorised users cannot access privileged modules.
+## Complete product scope
 
-## Phase 2 — Geography and venues
-Country/admin-level management; geography import preview/validation; canonical venue search/detail; candidate intake/dedup/review; pack membership/coverage; 30-day enrichment.
-Exit: auditable verified test market.
+Deliver the whole product in this repository:
+- Authentication, session handling, protected routing and server-side authorization.
+- Global geography and Add Venue anywhere worldwide.
+- Seven pre-installed venue pack definitions bundled with the application.
+- Venue exploration, discovery, duplicate handling, multi-pack classification, enrichment, evidence review and authorised canonical updates.
+- Event exploration, global discovery, manual creation, source extraction, poster/evidence review, location matching, duplicate handling and authorised publishing.
+- Source connectors, Needle 3 and Mirage orchestration, jobs/workers, audit, operational health and .fmo incremental publishing integration.
+- Responsive, user-friendly desktop and mobile UI.
+- Automated quality, security and integration tests plus production deployment instructions.
 
-## Phase 3 — Discovery and AI
-Source registry; controlled discovery jobs; Needle 3 text extraction/enrichment; Mirage image analysis; evidence/confidence/human review.
-Exit: AI never writes directly to canonical production records without approval.
+## Build and integration approach
 
-## Phase 4 — Events
-Province/region discovery; social/official/ticket-provider candidate ingestion; poster extraction/verification; event review/correction/publish; unclaimed venue/public-place support.
-Exit: staging end-to-end event publishing and mobile contract validation.
+Build all layers as one integrated product: web client, server/API, typed data layer, Supabase Auth integration, background processing, provider adapters, audit and deployment. Use the existing Findlyts Supabase project as the canonical backend.
 
-## Phase 5 — Creator and ticketing
-Venue-owner claim review; creator oversight; Webtickets research outcome and permitted link handling. FOMO-native ticketing only after separate approved specification.
-Exit: provider capabilities and legal/commercial rights verified.
+Do not create fake data, fake progress, demo states, inert controls or simulated success. Test fixtures belong only in automated tests. If an external provider needs credentials or approval, complete its adapter and configuration path and state the exact dependency.
 
-## Phase 6 — Operations and release
-Monitoring, alerts, backups/recovery, access review, audit export, staging acceptance, production rollback rehearsal, staff training.
-Do not skip phases because an AI agent can generate code quickly.
+The database/security gate remains in force for production mutations. Inspect live schema and authorization before activating privileged writes. Do not bypass RLS, expose service-role keys, guess schema or run unapproved migrations. A missing approval may gate that exact operation only; it must not turn the application into a demo or stop unrelated full-stack implementation.
+
+## Definition of done
+
+The product is complete only when it runs from a clean checkout, uses real authentication and verified backend integrations, provides the full venue and event journeys, loads all seven packs offline after installation, passes lint/typecheck/unit/integration/security tests and production build, and has real desktop/mobile screenshots and deployment instructions.
+
+Report only genuine remaining external dependencies or owner approvals. Do not report a phase as a deliverable.
