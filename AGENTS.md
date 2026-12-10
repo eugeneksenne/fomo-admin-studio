@@ -54,3 +54,12 @@ If a write contract is missing, implement the full user journey in Preview state
 - Provide desktop/mobile screenshots and a short manual test path.
 - Report changed files, commit SHA, commands/results and a module matrix: Connected / Preview / Awaiting backend contract / Blocked.
 - Do not stop after writing another specification.
+
+
+## Global venue creation and pre-installed packs — owner requirement
+- An authorised administrator must be able to add a venue anywhere globally without first finding it in the database or choosing a pre-populated city. Support country selection, country-configured geography, address search, world-map pin/coordinates, unresolved geography and duplicate review.
+- Bundle the seven complete venue pack specifications (Nightlife, Food, Prep, Travel, Wellness, Attractions, Utilities) in the application. They must be usable immediately after a clean install and must not require Supabase seeding, network fetches, uploads or admin configuration.
+- Drive Add Venue, Discover Venues, Enrichment, Review and coverage UI from one versioned installed pack registry with stable category IDs, validation and localisation extension points.
+- Multi-pack venue candidates share one canonical identity and have independent proposed memberships.
+- Preserve the distinction between a local preview, a persisted staging candidate and an authorised canonical venue write. Never fake persistence to make the flow look complete.
+- Add automated clean-install tests proving all seven pack schemas load without backend connectivity.
