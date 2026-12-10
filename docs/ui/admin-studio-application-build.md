@@ -188,3 +188,65 @@ Deliver:
 8. A concise manual test script for the owner.
 
 Do not claim full integration for modules that only have a visual shell. Stop before any production mutation, migration or privileged RBAC activation.
+
+
+## Owner direction update — operational venue enrichment and event creation (2026-12-10)
+
+The owner explicitly requires Admin Studio to let authorised administrators enrich venue datasets and add new events. This is a core product requirement, not a future nice-to-have. The earlier read-only UI direction is superseded for the *intended product workflows*, but this instruction does not approve unsafe production writes or waive the database/security gate.
+
+### A. Venue Data Operations — real enrichment workbench
+
+Build a complete workflow, not only a read-only venue table:
+
+1. Select geography: country → configured administrative areas → municipality (metro or district/local branch as applicable) → city/locality → verified sub-locality (suburb/township/neighbourhood). Support a whole-municipality run, city-wide run or tightly scoped sub-locality run. Display the exact selected canonical geography IDs and scope summary.
+2. Select one of the seven pack families: Nightlife, Food, Prep, Travel, Wellness, Attractions or Utilities. Support general shared-field review separately from pack-specific enrichment.
+3. Find existing canonical venues, filter by missing fields, incomplete pack profile, stale (30+ days), low confidence, conflicting evidence, failed enrichment and awaiting review.
+4. Discover new venue candidates from approved official maps/business sources, official venue/business websites and other permitted sources. OSM/Overpass must not be used. Respect source terms, access controls and rate limits.
+5. Preview the batch: existing venues vs new candidates, dedupe matches, geography distribution, pack eligibility, sources/models to be used, expected fields, rate limits and estimated work. Require explicit confirmation before starting a real job.
+6. Enrich shared canonical fields and pack-specific membership attributes independently. A Nightlife enrichment must not silently alter Food membership data. Shared-field proposals go to canonical review; pack-specific proposals stay within that pack.
+7. Capture field-level evidence: source URL/provider ID, retrieval timestamp, raw observation, model and version, confidence, validation result, reviewer and decision. Distinguish observed, proposed, accepted and rejected values.
+8. Use Needle 3 for permitted text extraction/reasoning and Mirage for image understanding. AI output is untrusted and must never silently overwrite accepted data.
+9. Provide candidate-vs-canonical comparison, duplicate/branch checks, edit/accept/reject/request-evidence actions, batch review for safe low-risk fields, and a complete audit trail.
+10. Show per-pack completeness, freshness, coverage and review queues. Preserve the 30-day refresh policy. Distinguish unique venue totals from pack-membership totals.
+11. After authorised approval, apply accepted changes through the existing canonical data contract and .fmo incremental update/release pipeline. Ordinary venue updates must not require region redownload. Do not modify protected .mwm assets.
+
+### B. Event Operations — create, discover, verify and publish
+
+Build a complete event workbench:
+
+1. Add an event manually using a guided form, or create an event candidate from a permitted public source URL/page.
+2. Scope discovery by country, province/region, city/locality, date range, event category and approved source. Include broad public events, not only nightlife/music.
+3. Capture title, category, description, start/end date and time, explicit IANA timezone, canonical venue/public-place association, organiser/promoter, performers/hosts when verified, age restriction only when sourced, official ticket URL/provider, price/currency only when confirmed, poster/flyer, source publisher/account/URL and retrieval time.
+4. Search and select an existing canonical venue or governed public place. If none exists, route the location through the venue/public-place candidate workflow; do not create a duplicate or invent a canonical venue ID.
+5. Upload or attach the original event poster/flyer only through an approved existing media/storage contract. Preserve original source, publisher, retrieval time, file hash, dimensions, rights/consent status and attribution. Mirage can extract visible details; Needle 3 can reconcile page text. Never fabricate an official poster or use unrelated imagery.
+6. Detect duplicate events and conflicting dates/venues. Missing or ambiguous values remain flagged for human review.
+7. Provide an event editor with preview, source/evidence panel, poster viewer, duplicate warnings, validation checklist and change history.
+8. Support lifecycle: Candidate → Extracted → Needs evidence → Ready for review → Approved → Scheduled/Published → Updated/Cancelled/Expired/Rejected, mapped to actual backend enums.
+9. Allow authorised reviewers to approve, schedule, publish, update or cancel events only through verified server-side operations and existing FOMO event/.fmo publishing contracts. Record reviewer, reason, idempotency key and audit correlation.
+10. Show date/time/timezone clearly and prevent past/invalid event dates or accidental timezone shifts. Published events should follow existing app expiry and local-cache behavior.
+
+### C. Functional activation and safety boundary
+
+The application must implement the complete user journeys and typed server/API adapters for venue enrichment and event creation. Do not deliver inert or fake buttons.
+
+Use three explicit operation states:
+- **Draft / Preview:** The administrator can enter data, validate it, inspect evidence and preview the exact proposed changes without touching canonical production records.
+- **Proposal / Review:** Persist candidates, field evidence and event drafts only through an existing, verified, RLS-protected staging contract or a narrowly scoped server-side operation that has passed the security review. If no such contract exists, clearly mark persistence as not yet connected; do not pretend that browser-only state was saved.
+- **Apply / Publish:** Enable canonical venue changes, pack membership changes, real enrichment job execution and event publication only after the relevant live schema, RLS, server authorization, audit, idempotency, storage/media and downstream .fmo/mobile contracts have been inspected, tested and explicitly approved by the owner.
+
+The owner has approved the *product capability and workflows*, not any particular SQL migration, new table, production data mutation, privilege grant or insecure direct browser write. Do not bypass the Database Structure Gate. Do not use a service-role key in the browser. Do not weaken RLS. Never let AI output publish or update canonical records without human approval.
+
+If a module's secure write contract is missing, keep its full form, validation, comparison and preview usable; display the exact missing backend contract and keep only the final persistence/apply/publish action gated. Clearly distinguish a locally composed draft from a persisted server-side draft.
+
+### D. Acceptance tests for these capabilities
+
+- Admin can select a pack and exact geographic scope down to a verified township/suburb.
+- Admin can preview and run an authorised enrichment batch once the secure job contract is available.
+- Enrichment is independent per pack; shared canonical fields route through canonical review.
+- Each accepted field is traceable to evidence, source/model provenance and reviewer.
+- Admin can manually create an event draft and create an event candidate from a permitted source.
+- Admin can associate an event with an existing canonical venue/public place and see duplicate warnings.
+- Poster provenance and rights state are retained; no fake poster is treated as official.
+- Admin can review, edit, approve and publish through verified server-side operations once enabled.
+- Event lifecycle, date/time/timezone, audit and .fmo publishing behavior are tested.
+- If a backend contract is missing, the UI reports it accurately and never claims the operation succeeded.
