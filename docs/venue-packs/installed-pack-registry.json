@@ -1,0 +1,297 @@
+{
+  "registry_id": "findlyts.venue-packs",
+  "registry_version": "1.0.0",
+  "schema_version": 1,
+  "delivery": "bundled_application_asset",
+  "backend_dependency": false,
+  "pack_id_policy": "Stable IDs are machine identifiers; display labels and terminology may be localised without changing IDs.",
+  "shared_fields": [
+    "venue.name",
+    "venue.branch_name",
+    "venue.address",
+    "venue.country_code",
+    "venue.geography_ref",
+    "venue.latitude",
+    "venue.longitude",
+    "venue.official_website",
+    "venue.public_phone",
+    "venue.operating_status"
+  ],
+  "packs": [
+    {
+      "id": "nightlife",
+      "name": "Nightlife",
+      "purpose": "Places for evening socialising and nightlife experiences.",
+      "eligible_types": [
+        "bar",
+        "pub",
+        "nightclub",
+        "lounge",
+        "live_music_venue",
+        "late_night_entertainment"
+      ],
+      "excluded_types": [
+        "private_residence_without_public_business",
+        "unverified_event_only_listing"
+      ],
+      "required_fields": [
+        "venue.name",
+        "venue.country_code",
+        "venue.location_or_address",
+        "nightlife.venue_type"
+      ],
+      "optional_fields": [
+        "nightlife.official_social_accounts",
+        "nightlife.music_or_entertainment",
+        "nightlife.age_policy",
+        "nightlife.booking_url",
+        "venue.opening_hours"
+      ],
+      "evidence_fields": [
+        "venue.identity",
+        "venue.location",
+        "nightlife.venue_type"
+      ],
+      "freshness_days": 30
+    },
+    {
+      "id": "food",
+      "name": "Food",
+      "purpose": "Public food and beverage service businesses.",
+      "eligible_types": [
+        "restaurant",
+        "cafe",
+        "takeaway",
+        "food_truck",
+        "bakery",
+        "dessert_shop",
+        "food_court_vendor",
+        "caterer"
+      ],
+      "excluded_types": [
+        "grocery_supermarket",
+        "food_retail_only",
+        "unverified_home_listing"
+      ],
+      "required_fields": [
+        "venue.name",
+        "venue.country_code",
+        "venue.location_or_address",
+        "food.service_type"
+      ],
+      "optional_fields": [
+        "food.cuisine",
+        "food.menu_url",
+        "food.ordering_url",
+        "food.reservation_url",
+        "food.dining_options",
+        "venue.opening_hours",
+        "food.price_indicator"
+      ],
+      "evidence_fields": [
+        "venue.identity",
+        "venue.location",
+        "food.service_type"
+      ],
+      "freshness_days": 30
+    },
+    {
+      "id": "prep",
+      "name": "Prep",
+      "purpose": "Personal grooming, beauty and preparation services.",
+      "eligible_types": [
+        "hair_salon",
+        "barber",
+        "nail_studio",
+        "makeup_artist",
+        "beauty_studio",
+        "grooming_service",
+        "mobile_beauty_service"
+      ],
+      "excluded_types": [
+        "supermarket",
+        "general_retail",
+        "pharmacy",
+        "health_shop"
+      ],
+      "required_fields": [
+        "venue.name",
+        "venue.country_code",
+        "venue.location_or_service_area",
+        "prep.service_types"
+      ],
+      "optional_fields": [
+        "prep.booking_url",
+        "prep.public_contact",
+        "prep.appointment_information",
+        "prep.portfolio_media",
+        "prep.mobile_service_area"
+      ],
+      "evidence_fields": [
+        "venue.identity",
+        "venue.location_or_service_area",
+        "prep.service_types"
+      ],
+      "freshness_days": 30
+    },
+    {
+      "id": "travel",
+      "name": "Travel",
+      "purpose": "Accommodation and visitor/travel service providers.",
+      "eligible_types": [
+        "hotel",
+        "guest_house",
+        "lodge",
+        "hostel",
+        "resort",
+        "camp_site",
+        "travel_operator",
+        "visitor_transport_service"
+      ],
+      "excluded_types": [
+        "unverified_private_residence",
+        "unverified_listing_aggregator"
+      ],
+      "required_fields": [
+        "venue.name",
+        "venue.country_code",
+        "venue.location_or_address",
+        "travel.provider_type"
+      ],
+      "optional_fields": [
+        "travel.official_booking_url",
+        "travel.accommodation_type",
+        "travel.verified_amenities",
+        "travel.check_in_out",
+        "venue.opening_hours"
+      ],
+      "evidence_fields": [
+        "venue.identity",
+        "venue.location",
+        "travel.provider_type"
+      ],
+      "freshness_days": 30
+    },
+    {
+      "id": "wellness",
+      "name": "Wellness",
+      "purpose": "Fitness, wellbeing and non-retail wellness facilities or services.",
+      "eligible_types": [
+        "gym",
+        "fitness_studio",
+        "yoga_studio",
+        "spa",
+        "wellness_centre",
+        "sports_fitness_facility"
+      ],
+      "excluded_types": [
+        "unverified_medical_claim_service",
+        "retail_only_supplement_shop"
+      ],
+      "required_fields": [
+        "venue.name",
+        "venue.country_code",
+        "venue.location_or_address",
+        "wellness.facility_or_service_type"
+      ],
+      "optional_fields": [
+        "wellness.services",
+        "wellness.activities",
+        "wellness.schedule_url",
+        "wellness.booking_url",
+        "wellness.membership_information",
+        "wellness.verified_amenities"
+      ],
+      "evidence_fields": [
+        "venue.identity",
+        "venue.location",
+        "wellness.facility_or_service_type"
+      ],
+      "freshness_days": 30
+    },
+    {
+      "id": "attractions",
+      "name": "Attractions",
+      "purpose": "Public visitor attractions, landmarks and recreational destinations.",
+      "eligible_types": [
+        "museum",
+        "gallery",
+        "theme_park",
+        "heritage_site",
+        "landmark",
+        "recreation_site",
+        "visitor_attraction",
+        "public_park"
+      ],
+      "excluded_types": [
+        "place_of_worship",
+        "private_restricted_site",
+        "unverified_point_of_interest"
+      ],
+      "required_fields": [
+        "venue.name",
+        "venue.country_code",
+        "venue.location_or_coordinates",
+        "attractions.attraction_type"
+      ],
+      "optional_fields": [
+        "attractions.visitor_information_url",
+        "attractions.activities",
+        "attractions.seasonality",
+        "attractions.admission_price",
+        "attractions.verified_facilities",
+        "attractions.accessibility"
+      ],
+      "evidence_fields": [
+        "venue.identity",
+        "venue.location",
+        "attractions.attraction_type"
+      ],
+      "freshness_days": 30
+    },
+    {
+      "id": "utilities",
+      "name": "Utilities",
+      "purpose": "Approved public utility and essential service points.",
+      "eligible_types": [
+        "public_water_point",
+        "public_sanitation_facility",
+        "public_ev_charging_point",
+        "public_service_point",
+        "approved_utility_facility"
+      ],
+      "excluded_types": [
+        "unapproved_general_business",
+        "unclassified_point_of_interest"
+      ],
+      "required_fields": [
+        "venue.name",
+        "venue.country_code",
+        "venue.location_or_coordinates",
+        "utilities.service_type",
+        "utilities.operator_or_responsible_entity"
+      ],
+      "optional_fields": [
+        "utilities.service_availability",
+        "utilities.access_hours",
+        "utilities.accessibility",
+        "utilities.official_information_url"
+      ],
+      "evidence_fields": [
+        "venue.identity",
+        "venue.location",
+        "utilities.service_type",
+        "utilities.operator_or_responsible_entity"
+      ],
+      "freshness_days": 30
+    }
+  ],
+  "governance": {
+    "no_catch_all_pack": true,
+    "one_canonical_venue_multiple_independent_memberships": true,
+    "no_osm_or_overpass_venue_discovery": true,
+    "ai_proposals_require_human_review": true,
+    "category_ids_are_not_database_enums": true,
+    "country_extensions_must_be_versioned": true
+  }
+}
