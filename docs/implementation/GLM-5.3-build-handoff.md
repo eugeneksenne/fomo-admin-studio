@@ -123,3 +123,14 @@ At the end of Phase 1, provide:
 - Open assumptions, blockers and decisions needed from the owner.
 
 Do not advance to Phase 2 or Phase 3 automatically. Stop after Phase 1 and request owner review. Do not silently modify product specifications or skip a gate to make a build appear complete.
+
+
+## 10. Owner direction update — full application testing (2026-12-10)
+
+The owner has now directed GLM 5.3 to build the actual working Admin Studio application so the complete product can be tested using the existing working Supabase login and safe read access.
+
+Follow [the Full Application UI Build Brief](../ui/admin-studio-application-build.md) as the immediate implementation task. It defines the full route/module experience, visual direction, read-only integration boundaries, responsive behavior and acceptance tests.
+
+This update supersedes the earlier narrow Phase 1-only shell sequencing for UI delivery. It does **not** waive the Database Structure Gate or authorize production writes, schema changes, privileged RBAC activation, migrations, staff grants, publishing or other high-risk operations. Use real data only through verified read contracts and current RLS. Where a module lacks a verified read contract, provide a clearly labelled preview/unavailable state and report the blocker rather than guessing or fabricating data.
+
+The application source must be committed to this repository. Do not stop after writing another design proposal; implement and test the working UI, then report exact build/test results and module integration status.
