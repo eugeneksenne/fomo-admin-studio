@@ -1,35 +1,56 @@
-# Agent Instructions
+# Agent Instructions — Findlyts Admin Studio
 
-Read README, master spec, system boundaries, Structure Gate and the relevant feature specs before implementation.
+## Source of truth and priority
+1. Read `docs/PRODUCT-BUILD-SPEC.md` and `docs/ui/admin-studio-ux-design.md` first. These are the current owner-approved implementation and UX authorities.
+2. Read supporting domain docs only for the module being implemented.
+3. If older docs conflict with the primary build spec, follow the primary build spec and report the conflict. Do not keep expanding the documentation set instead of building software.
 
-## Hard rules
-- This is a separate web Admin Studio, not the mobile app or Creator Studio.
-- Mobile remains native Kotlin/Jetpack Compose. Do not introduce React Native, Expo or SwiftUI.
-- Inspect the existing FOMO Supabase project and mobile contracts before proposing migrations.
-- Never create duplicate canonical venue/event/user records if the backend already owns them.
-- No production migrations without explicit approval, reviewed SQL, staging validation and rollback plan.
-- Never expose service-role keys, bot tokens, passwords or private channel IDs to browser/source control/logs.
-- Every privileged operation needs server-side capability checks, database enforcement and audit.
-- Never use OSM/Overpass for venue discovery.
-- Never modify protected .mwm map assets without explicit approval. .fmo is the app data layer; preserve the existing sync contract.
-- Needle 3 is LLM/text reasoning/enrichment. Mirage is vision understanding (image analysis, object detection, segmentation, structured extraction; stated model size 22 MB). Verify artifacts, runtime and licences.
-- AI output is untrusted; no direct model-to-production publishing.
-- Do not fabricate venue/event facts, official posters, ticket URLs, prices or provider capabilities.
-- Webtickets referral/API/affiliate/checkout support is not confirmed.
-- Platform staff permissions are separate from Creator Studio roles.
-- Do not silently change mobile-facing contracts.
-- No dead controls, fake live metrics or unverified integration claims.
+## Product outcome
+Build a real, full-stack global venue and event operations application in this repository. The two primary workflows are:
+- Global venue discovery, enrichment, pack-specific review, deduplication and publishing.
+- Global event discovery, manual/source-based creation, evidence review, location matching, duplicate detection and publishing.
 
-Specification-first workflow: complete Structure Gate, backend inventory, ERD, capability matrix, API contracts, security plan and implementation proposal; obtain owner approval before full implementation. Record assumptions and unresolved decisions instead of guessing.
+South Africa is the first market; global geography and source coverage must be configurable. This is not a generic admin dashboard. Do not prioritise secondary modules ahead of the venue and event workflows.
 
-## Mandatory Database Structure Gate
+## Implementation rules
+- Inspect the actual repository, runtime, deployment and existing Supabase integration before choosing or changing frameworks.
+- If the repo is still documentation-only, scaffold the application and commit working source. Do not deliver another proposal as the end result.
+- Reuse the existing Findlyts Supabase project as the single canonical backend. Do not create a second production database or duplicate canonical venue/event entities.
+- Reuse existing schema and server contracts where verified. Never guess table names, columns, enums or relationships.
+- Build forms, client validation, geographic scoping, previews, evidence comparison, review queues, jobs and responsive UI even when a production write contract is not yet approved.
+- Label each operation accurately: Connected, Preview, Awaiting backend contract or Blocked. Never claim a draft saved, a job ran or an event published unless the authoritative backend confirms it.
+- Keep provider credentials and elevated keys server-side. Never expose service-role keys, bot tokens, passwords, private channel IDs or secrets in browser bundles, source control, logs or source maps.
+- Every privileged operation must validate identity, capability, geographic/resource scope and input server-side; apply database enforcement and audit.
+- AI output is untrusted. Needle 3 handles text/reasoning; Mirage handles vision. Neither directly changes canonical data or publishes.
+- No OSM/Overpass for venue discovery. Respect source terms, permissions, rate limits and access controls.
+- Preserve canonical venue IDs, existing event relationships and the existing .fmo/mobile sync contract. Preserve protected .mwm assets.
+- No production migrations, table creation, grants, RLS/policy/function/trigger changes, staff provisioning or privileged writes without an exact reviewed plan and explicit owner approval.
 
-Before implementing any venue data explorer, venue CRUD, pack membership write, enrichment write, geography editing or publishing:
-- Read docs/database/README.md and every linked database specification.
-- Re-inspect the live Supabase schema; the checked-in inventory is a dated snapshot only.
-- Trace all relevant migrations, triggers, functions/RPCs, views, constraints, indexes, grants, RLS policies, Realtime publication and storage policies.
-- Trace Android, Creator Studio, business/claim, worker and .fmo package consumers before changing a field or relationship.
-- Produce a field-level compatibility map, ERD/logical relationship map, proposed migration, rollback plan, and test matrix.
-- Do not implement until the database gate is DESIGN READY and the owner approves the exact migration/implementation plan.
-- Existing public.venues UUIDs are canonical and must be preserved. Do not invent a venue_pack_memberships table as if it already exists; inspect current pack guard and package contracts first.
-- No service-role key in browser code. Privileged actions require server-side capabilities, database enforcement and audit.
+## Database and security gate — scoped correctly
+Before connecting a privileged production write, inspect current live schema, migrations, constraints, RLS, grants, functions, triggers, storage, Realtime, workers and Android/.fmo consumers. Prepare a field-level compatibility map, migration/rollback plan and tests for any required change. Reuse verified safe contracts first.
+
+This gate does **not** block:
+- App scaffold and design system.
+- Authentication UI and safe session handling.
+- Read-only queries already verified under RLS.
+- Form design, local validation, geographic selectors, candidate previews and duplicate review.
+- Field-level evidence/review UI.
+- Job monitoring against verified read contracts.
+- Unit/component tests and mock/fixture previews clearly labelled as such.
+
+If a write contract is missing, implement the full user journey in Preview state and document the exact backend operation needed. Do not bypass RLS to make it appear connected.
+
+## Stack and platform
+- This is a standalone web Admin Studio; Android remains native Kotlin/Jetpack Compose in the separate mobile repository.
+- Do not introduce React Native, Expo or SwiftUI.
+- Use the existing repository's stack if present. If absent, inspect hosting/deployment constraints and choose a maintainable TypeScript web stack; record the choice and proceed.
+- Use typed data access, shared error handling, accessible components and responsive layouts.
+- No dead controls, fake metrics, fake progress or sample data presented as live.
+
+## Delivery requirements
+- Implement the actual source code in this repo.
+- Prioritise Venue Explorer, Discover Venues, Enrichment Workbench, Field Review, Event Explorer, Create Event, Event Review & Publish, Geography, Sources and Jobs.
+- Run lint, typecheck, tests and production build.
+- Provide desktop/mobile screenshots and a short manual test path.
+- Report changed files, commit SHA, commands/results and a module matrix: Connected / Preview / Awaiting backend contract / Blocked.
+- Do not stop after writing another specification.
