@@ -21,6 +21,7 @@ The Product Build Specification and UX/UI Design are the current owner-approved 
 - [Canonical venue model](docs/venues/venue-data-model.md)
 - [Venue pack enrichment workbench](docs/venue-packs/enrichment-workbench.md)
 - [Venue pack definitions](docs/venue-packs/README.md)
+- [Bundled seven-pack registry (JSON)](docs/venue-packs/installed-pack-registry.json)
 - [Event discovery and publishing](docs/events/event-discovery-and-publishing.md)
 - [Needle 3 and Mirage](docs/ai/needle3-and-mirage.md)
 - [Supabase integration](docs/backend/supabase-integration.md)
