@@ -134,3 +134,12 @@ Follow [the Full Application UI Build Brief](../ui/admin-studio-application-buil
 This update supersedes the earlier narrow Phase 1-only shell sequencing for UI delivery. It does **not** waive the Database Structure Gate or authorize production writes, schema changes, privileged RBAC activation, migrations, staff grants, publishing or other high-risk operations. Use real data only through verified read contracts and current RLS. Where a module lacks a verified read contract, provide a clearly labelled preview/unavailable state and report the blocker rather than guessing or fabricating data.
 
 The application source must be committed to this repository. Do not stop after writing another design proposal; implement and test the working UI, then report exact build/test results and module integration status.
+
+
+## 11. Owner direction update — venue enrichment and event creation are core capabilities
+
+The owner explicitly requires administrators to enrich venue datasets and add new events. Treat these as first-class operational workbenches, not view-only screens. Implement the complete venue enrichment and event creation/discovery/review/publishing user journeys described in [the Full Application UI Build Brief](../ui/admin-studio-application-build.md), including forms, validation, source/evidence panels, candidate-vs-canonical comparison, geographic and pack scoping, poster handling, duplicate detection, review queues and status history.
+
+The owner has approved these product capabilities. This is not approval to apply SQL, create tables, grant privileges, bypass RLS or write directly to canonical production records. Implement Draft/Preview, Proposal/Review and Apply/Publish as distinct states. Use existing verified staging contracts for persisted proposals where they exist; otherwise make the UI clearly report that persistence is not yet connected. Keep final canonical venue/pack mutations, enrichment job execution and event publishing gated until the live schema, RLS, server-side authorization, audit, idempotency, media and .fmo/mobile contracts are verified and the owner approves the relevant activation. No service-role key in browser code. Do not claim a draft was saved or an event published unless the authoritative backend confirms it.
+
+This owner direction supersedes the earlier blanket read-only wording for the intended product design. It does not waive the Database Structure Gate or authorize unsafe production writes.
