@@ -1,40 +1,47 @@
-# FOMO Admin Studio
+# Findlyts Admin Studio
 
-Standalone, secure, responsive web operations platform for the FOMO ecosystem.
+Global venue and event intelligence operations platform for Findlyts.
 
-## Start here
-- [Master specification](docs/00-master-specification.md)
-- [Module map](docs/product/module-map.md)
+## Start here — implementation authority
+1. [Primary Product Build Specification](docs/PRODUCT-BUILD-SPEC.md)
+2. [UX and UI Design](docs/ui/admin-studio-ux-design.md)
+3. [Master Product & Architecture Specification](docs/00-master-specification.md)
+
+The Product Build Specification and UX/UI Design are the current owner-approved product direction. Older documents below are supporting domain references. If an older document conflicts with the primary build spec, follow the primary build spec.
+
+## Core product
+- Global venue discovery, enrichment, verification, deduplication and pack management.
+- Global event discovery, manual creation, extraction, verification, scheduling and publishing.
+- Configurable global geography from country to local administrative area, city/town and suburb/township.
+- Source registry, Needle 3 text pipeline, Mirage vision pipeline, evidence review and unified jobs.
+- Existing Findlyts Supabase project and existing .fmo/mobile distribution contract.
+
+## Supporting domain references
 - [Global geography](docs/geography/global-geography.md)
 - [Canonical venue model](docs/venues/venue-data-model.md)
-- [Venue packs](docs/venue-packs/README.md)
+- [Venue pack enrichment workbench](docs/venue-packs/enrichment-workbench.md)
+- [Venue pack definitions](docs/venue-packs/README.md)
 - [Event discovery and publishing](docs/events/event-discovery-and-publishing.md)
 - [Needle 3 and Mirage](docs/ai/needle3-and-mirage.md)
 - [Supabase integration](docs/backend/supabase-integration.md)
+- [Mobile .fmo sync contract](docs/sync/mobile-data-contract.md)
 - [Admin Studio access control](docs/security/admin-studio-access-control.md)
-- [GLM 5.3 build handoff](docs/implementation/GLM-5.3-build-handoff.md)
-- [Full application UI build brief](docs/ui/admin-studio-application-build.md)
-- [Structure Gate](docs/implementation/structure-gate.md)
+- [Database Structure Gate](docs/implementation/structure-gate.md)
 
-This repository owns Admin Studio and its specifications. The FOMO Android app remains separate. Both use the existing FOMO backend through reviewed contracts.
+## Build instructions
+Read [AGENTS.md](AGENTS.md). Build the actual application in this repository. Do not stop after writing more specifications. Implement the core venue and event workflows first, and report honestly which operations are connected, preview-only or blocked.
 
 ## Non-negotiable constraints
-- Global architecture; South Africa is the initial market.
-- Reuse the existing Supabase project after inspecting its actual schema/security.
-- Canonical venue identity; many-to-many pack membership.
+- Global product; South Africa is the initial market.
+- Existing Findlyts Supabase is the single canonical backend; do not create a second production database.
+- One canonical venue identity with separate pack memberships.
 - Seven packs: Nightlife, Food, Prep, Travel, Wellness, Attractions, Utilities.
-- No OSM/Overpass as FOMO venue-discovery sources.
-- Do not modify protected Organic Maps .mwm assets without explicit approval.
-- Needle 3 is text/reasoning/enrichment, not vision. Mirage is the vision model (stated 22 MB).
-- Human review before uncertain or material venue/event publication.
-- Webtickets referral/API/affiliate capability is unconfirmed and requires written research.
-- No service-role keys in browser code or source control.
+- No OSM/Overpass for venue discovery.
+- Preserve protected Organic Maps .mwm assets; approved venue changes flow through existing .fmo sync.
+- Needle 3 is text/reasoning; Mirage is vision. AI output is untrusted and never auto-publishes.
+- No service-role keys in browser/source control.
+- Use verified source evidence; do not fabricate venue/event facts, posters, prices or provider integrations.
+- Security protects workflows; it must not be used as a reason to stop building UI, validation, previews, tests or safe read functionality.
 
-## Status labels
-Confirmed = binding product decision. Proposed = design pending owner/schema approval. Research required = evidence needed. Blocked = do not implement until resolved.
-
-Read AGENTS.md before coding.
-
-## Database Structure Gate
-
-Before building Live Venue Data Explorer or any privileged venue, geography, pack or enrichment workflow, read [docs/database/README.md](docs/database/README.md) and all linked database specifications. The existing Supabase project is the only source of truth. The initial read-only production inventory is documented, but the gate is currently BLOCKED pending complete function/trigger/policy/dependency inspection and an approved migration plan. Do not invent or create a parallel venue schema.
+## Integration labels
+**Connected** = tested end-to-end against a real contract. **Preview** = UI/validation works but no persistence or production side effect. **Awaiting backend contract** = named operation lacks a verified secure contract. **Blocked** = unsafe or incompatible. Never mislabel these states.
