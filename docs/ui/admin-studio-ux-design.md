@@ -223,3 +223,30 @@ On mobile, use a stepper with Back/Continue and retain the location and pack sum
 Add **Venue Packs** as a first-class Venues subpage. Show the seven installed packs as clear, compact cards with purpose, eligible categories, key exclusions, required-field summary, registry version and availability. Opening a pack shows its full taxonomy and field schema.
 
 Pack definitions are bundled with the app. The page must load immediately even if Supabase is unavailable. Use the same installed definitions to drive Add Venue, Discover Venues, Enrichment Workbench, field review and coverage reporting; do not create separate divergent forms. Show a neutral "Installed with Admin Studio" state, not a fake remote-connected badge. Country-specific terms appear as localised labels while stable category IDs remain unchanged.
+
+## Owner decision: one shared geography-first discovery experience
+
+Discover Venues and Discover Events must start with the same reusable geography picker and the same selection sequence. The geography picker is a shared product component backed by the canonical global geography catalogue, not two separately implemented forms. It dynamically loads each verified child level for the selected parent and adapts labels/order to the country's configured hierarchy.
+
+### Shared geography step
+- Country is the first required selection.
+- Continue through the available administrative levels (province/state/region and municipality/district/local authority where configured), then city/town/locality.
+- Township/suburb/neighbourhood is an optional final narrowing level when verified children exist.
+- At every level the administrator can choose the selected area plus descendants, or narrow to a specific child. Make this scope choice explicit.
+- Show a persistent breadcrumb and scope summary. Provide searchable canonical names and aliases.
+- If a geography item is missing, offer a separate research/import candidate action with source evidence; do not force the administrator into manual venue/event creation.
+- Changing a parent resets invalid child selections. Empty/unavailable child lists must be clearly distinguished from loading or failed requests.
+
+### Discover Venues screen
+Primary action: Discover venues. The first task is selecting geography, followed by one or more built-in venue packs and approved source families. Venue name/address search is an optional refinement, not required input. The administrator can discover all eligible venues in the selected area without knowing their names. Results show venue candidates, locality, pack eligibility, source evidence, confidence, completeness and duplicate warnings. Manual Add venue is a secondary action.
+
+### Discover Events screen
+Primary action: Discover events. Reuse the exact same geography component and scope summary, then expose event-specific controls: date window (default upcoming), broad event categories, and optional venue/organiser/source refinements. Event title is not required to start discovery. Results show poster when sourced, event title, date/time/timezone, venue/locality, source evidence, extraction confidence and duplicate warnings. Manual Create event is a secondary action.
+
+### Shared interaction and accessibility rules
+- Geography selection and validation must behave identically across venue and event workflows.
+- Venue pack filters must never appear in the event flow; event date/category filters must never appear in the venue flow.
+- Preserve selected geography when navigating between the two discovery workspaces where meaningful, while clearly showing which workflow-specific filters differ.
+- Keep advanced source controls collapsed by default; the normal discovery path should be understandable without provider configuration knowledge.
+- Do not show fake progress, invented result counts or placeholder candidates. Empty, loading, unavailable and failed states must be distinct and truthful.
+- The shared geography picker must be keyboard accessible, screen-reader labelled, responsive and usable on touch screens.
