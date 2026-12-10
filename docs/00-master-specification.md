@@ -1,6 +1,6 @@
 # FOMO Admin Studio — Master Product & Architecture Specification
 
-Status: foundational. Confirmed requirements are binding; proposals and research items are not assumed facts.
+Status: foundational. Confirmed requirements are binding; proposals and research items are not assumed facts. For current implementation priorities and owner-approved workflows, follow [the Primary Product Build Specification](PRODUCT-BUILD-SPEC.md) and [UX/UI Design](ui/admin-studio-ux-design.md). Those documents supersede conflicting older sequencing or module-priority language in this master specification.
 
 ## Purpose
 A standalone internal web control plane to govern FOMO's canonical venues, global geography, venue packs, source ingestion, AI-assisted discovery, events/posters, ticketing operations, creator/venue-owner claims, moderation, platform settings and audit. It is not the consumer app, Creator Studio or a second system of record.
