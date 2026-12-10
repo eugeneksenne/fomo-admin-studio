@@ -199,3 +199,27 @@ Sources page uses provider cards or a table with: source, country coverage, enti
 9. Geography picker.
 
 These are the screens that prove the product. Build and test these before adding secondary admin modules.
+
+
+## 10. Global Add Venue — primary action
+
+Place **Add venue** beside **Discover venues** in the Venues workspace header and Overview quick actions. It must not require the admin to first choose a city or run discovery.
+
+Use a guided, single-page form with a persistent preview/validation rail on desktop and collapsible summary on mobile:
+
+1. **Where is it?** Country search (global catalogue), country-configured region/municipality/locality/sub-locality selectors, address search, and a world map with draggable pin. Allow "Location not fully mapped" and preserve unresolved geography for review. Show coordinate precision and geocoding source.
+2. **What is it?** Venue name, branch/descriptor, address, public contact, official website and social links. Mark optional fields clearly.
+3. **Which packs?** Select one or more pre-installed pack cards. Each card explains purpose and eligibility; selecting it expands its own pack-specific fields. Display exclusions and validation inline.
+4. **Evidence and media** Add source URLs, provider IDs, notes and official image references/upload only where an approved storage contract exists. Separate user-entered facts from externally observed evidence.
+5. **Check duplicates** Show likely matches with distance and matching signals. Admin must choose an explicit resolution: link to existing venue, continue as a distinct branch with reason, or hold for review. No automatic merge.
+6. **Review and save** Show a clear summary of location, selected packs, missing required data, unresolved geography, duplicate warnings and persistence status.
+
+Primary action labels must reflect the actual state: **Save preview** when local-only, **Submit candidate** when a verified staging API exists, and **Create canonical venue** only for an authorised, tested canonical-write contract. Never show a success toast until the backend confirms success.
+
+On mobile, use a stepper with Back/Continue and retain the location and pack summary. Map controls must remain touch-friendly. Never make country selection default to South Africa in a way that prevents global entry; recent country can be a convenience only.
+
+## 11. Built-in Venue Packs catalogue
+
+Add **Venue Packs** as a first-class Venues subpage. Show the seven installed packs as clear, compact cards with purpose, eligible categories, key exclusions, required-field summary, registry version and availability. Opening a pack shows its full taxonomy and field schema.
+
+Pack definitions are bundled with the app. The page must load immediately even if Supabase is unavailable. Use the same installed definitions to drive Add Venue, Discover Venues, Enrichment Workbench, field review and coverage reporting; do not create separate divergent forms. Show a neutral "Installed with Admin Studio" state, not a fake remote-connected badge. Country-specific terms appear as localised labels while stable category IDs remain unchanged.
