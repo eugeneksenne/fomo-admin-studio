@@ -63,3 +63,10 @@ If a write contract is missing, implement the full user journey in Preview state
 - Multi-pack venue candidates share one canonical identity and have independent proposed memberships.
 - Preserve the distinction between a local preview, a persisted staging candidate and an authorised canonical venue write. Never fake persistence to make the flow look complete.
 - Add automated clean-install tests proving all seven pack schemas load without backend connectivity.
+
+## Owner's overriding build decision — full-stack from scratch, no demo or phases
+The owner explicitly rejects phased delivery, demos, prototypes, mock dashboards, fixture-only shells and staged read-only products. Build the complete integrated full-stack Admin Studio in one continuous implementation effort. Do not stop at a scaffold or request approval between phases. This overrides any contradictory sequencing in older documents.
+
+Deliver real authentication, server/API, typed Supabase integration, global geography, Add Venue anywhere, bundled seven-pack registry, complete venue and event workflows, sources, AI adapters, workers/jobs, review, audit, publishing integrations, tests and deployment. Do not fabricate live data or simulate success. Fixtures are test-only.
+
+The database/security gate still applies to production mutations. Inspect and use verified contracts; never bypass RLS, expose service-role credentials, guess schema or run unapproved migrations/privileged writes. A missing approval gates only the affected operation; it does not justify a demo-only app or block the rest of the full-stack build.
