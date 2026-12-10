@@ -283,42 +283,31 @@ Design principles:
 - Clear saved/unsaved and connected/preview states.
 - Keyboard accessible, responsive, high contrast and reduced-motion aware.
 
-## 15. Delivery and acceptance
+## 15. Delivery and acceptance — complete product, no phases
 
-Deliver working software, not more specification documents.
+**Owner decision:** Build the complete full-stack Admin Studio as one integrated application. Phase-based demos, prototypes, fixture-only shells, staged read-only deliveries and milestone handoffs are explicitly rejected. This section supersedes any older phased delivery wording in supporting documents.
 
-### Milestone 1 — usable product foundation
-- Inspect repository, hosting and live backend contracts.
-- Build app scaffold, login/session, responsive shell, design system, geography selector, data connection status and navigation.
-- Implement Venue Explorer and Event Explorer using verified read access.
-- Provide empty/error/permission/loading states.
+The deliverable is the complete working application: authentication and authorization, responsive UI, global geography, global venue creation, all seven pre-installed venue packs, venue discovery/enrichment/review, event discovery/creation/review/publishing, source adapters, AI orchestration, jobs/workers, audit, verified Supabase integration and .fmo distribution integration.
 
-### Milestone 2 — real workbenches
-- Implement venue discovery/enrichment flows, pack profiles, candidate matching, field evidence and review queues.
-- Implement event manual creation, URL extraction, poster preview, location matching, duplicate detection and review/publish workflow.
-- Implement unified Jobs and Sources pages.
-- Use preview mode wherever secure persistence or workers are not yet available.
+Build all application layers together: web client, server/API, typed data access, background processing, provider adapters, storage/media integration, audit and deployment. Do not stop after writing specifications, a scaffold, a shell, a dashboard mockup or a demo. Do not ask the owner to approve successive phases.
 
-### Milestone 3 — backend operations
-- Connect approved persistence, source adapters, AI pipeline, worker queues, media storage, audit and publishing.
-- Complete schema/security/dependency review and obtain approval for any required migration.
-- Validate incremental .fmo sync and mobile compatibility.
+Use real authentication and verified backend reads/writes where contracts are safe and approved. Never use sample data as live data, fake progress or simulated success. Test fixtures are permitted only in automated tests.
+
+The database/security gate remains mandatory for production mutations. Inspect live schema, RLS, grants, functions, triggers, storage, workers and Android/.fmo consumers. Reuse verified contracts. Do not expose service-role keys, bypass RLS, guess schema, or execute unapproved migrations/grants/privileged writes. If a specific production operation lacks a safe contract or owner approval, implement the complete UI and typed server adapter, document the exact dependency and gate only that operation. Continue building every other part of the product.
 
 ### Definition of done
-- Real login and session restoration.
-- Real venue and event records loaded from verified backend contracts.
-- Admin can complete a venue enrichment preview and inspect field-level proposals.
-- Admin can complete a manual event draft and a source-URL extraction preview.
-- Duplicate matching, evidence review and geography scoping work.
-- Every connected operation is tested end-to-end; disconnected operations are explicitly labelled.
-- Jobs report actual status and errors.
-- No service-role key in client artifacts.
-- No unsafe direct production writes or model auto-publishing.
-- Lint, typecheck, unit/integration tests and production build pass.
-- Desktop and mobile screenshots and a short owner test script are delivered.
+- Runs from a clean checkout with documented environment variable names and deployment instructions.
+- Real Supabase Auth, session restoration and server-side authorization work.
+- All seven venue packs load from bundled application assets immediately after clean installation and without backend connectivity.
+- Global Add Venue supports any country and locations not yet represented in the canonical dataset.
+- Venue discovery, enrichment, evidence review, duplicate handling and pack membership workflows work end-to-end where approved contracts exist.
+- Event manual creation, source extraction, location matching, poster evidence, duplicate review and publishing workflows work end-to-end where approved contracts exist.
+- Jobs, source adapters, audit and .fmo integration expose real state, not simulated values.
+- Missing provider credentials or owner approvals are named precisely; no fake substitute is presented.
+- Lint, typecheck, unit, integration and security tests plus production build pass.
+- Actual desktop and mobile application screenshots, changed files, commit SHA and concise manual test instructions are supplied.
 
-**Do not stop after another planning document. Implement the application and report what is genuinely connected, what is in preview, and what backend contract remains.**
-
+No phase, demo, prototype or visual shell is an acceptable final deliverable.
 
 ## 5.7 Add a venue anywhere in the world
 
