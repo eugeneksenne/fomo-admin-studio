@@ -250,3 +250,9 @@ If a module's secure write contract is missing, keep its full form, validation, 
 - Admin can review, edit, approve and publish through verified server-side operations once enabled.
 - Event lifecycle, date/time/timezone, audit and .fmo publishing behavior are tested.
 - If a backend contract is missing, the UI reports it accurately and never claims the operation succeeded.
+
+## Owner override — complete full-stack build, no phases or demo
+
+The owner explicitly rejects phase-based demos, prototypes, mock dashboards, staged shells and fixture-only/read-only handoffs. Build the complete integrated full-stack application from scratch in this repository. Do not stop after a scaffold or ask for approval between phases. Implement real authentication, server/API, typed Supabase integration, global venue creation, bundled venue packs, complete venue enrichment and event creation/review/publishing workflows, background jobs, source/model adapters, audit, .fmo integration, tests and deployment.
+
+Use real data and real connected operations where verified. Fixtures are test-only. Never show simulated progress or success. A genuine missing provider credential or owner approval may gate only that specific integration/production mutation; it must not downgrade the application to a demo. Retain the database security gate: no guessed schema, RLS bypass, browser service-role key, or unapproved migrations/privileged writes.
