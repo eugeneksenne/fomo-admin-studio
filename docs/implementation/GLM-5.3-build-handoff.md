@@ -1,145 +1,69 @@
-# GLM 5.3 Build Handoff — FOMO Admin Studio
+# GLM 5.3 — Full-Stack Application Build Order
 
-Status: owner-directed Phase 1 build authorization. Read this document together with the repository specifications. It does not authorize production database changes.
+**Owner decision (2026-12-10): Build the complete Admin Studio from scratch as one full-stack application. No phases, demo, prototype, staged shell or milestone-based owner handoffs.**
 
-## 1. Build priority and owner role
+This document supersedes every earlier Phase 1/2/3 handoff, fixture-only build instruction, read-only demo scope, stop-and-request-review instruction and phased delivery sequence in this repository. Do not follow those superseded instructions.
 
-FOMO Admin Studio is the first build priority. Prioritize the Admin Studio application before expanding other FOMO product modules.
+## Required outcome
 
-The owner-designated initial platform role is **Super User**. Treat Super User as the highest platform-owner authorization tier (the previous specification label "Super Admin" should be normalized to "Super User" in Admin Studio UI and role documentation). This is not a Creator Studio role and must never be inferred from a consumer profile flag, email domain, venue ownership or client metadata.
+Build and deliver the actual full-stack Findlyts Admin Studio in this repository. It must be a coherent, usable application—not a demonstration of what might be built later.
 
-The first owner account must be provisioned only through a controlled, server-side bootstrap tied to the owner's verified Supabase Auth user UUID. Do not guess the owner's email or UUID, hardcode identity in browser code, expose a bootstrap secret, create public self-registration, or grant the role based on a client-supplied claim. If the verified Auth UUID is not yet available, build the provisioning mechanism and leave the account assignment pending; do not grant it to an arbitrary account.
+The finished product includes:
+- Real sign-in, session restoration, protected routes and server-side authorization.
+- The complete responsive application shell and user-friendly UI.
+- Global geography selection and the ability to add venues anywhere in the world, including places not yet present in Findlyts data.
+- All seven venue pack definitions bundled in the application and available immediately after installation, without Supabase seed data or network fetch.
+- Venue explorer, discovery, duplicate resolution, multi-pack assignment, enrichment, field-level evidence review, candidate workflow and authorised canonical updates.
+- Event explorer, global discovery, manual event creation, source URL extraction, poster/evidence review, location matching, duplicate resolution and authorised event publishing/maintenance.
+- Source registry/adapters, Needle 3 text pipeline, Mirage vision pipeline, background jobs, operational monitoring, audit and existing .fmo incremental publishing integration.
+- Automated tests, integration tests, security tests, production build and deployment/run instructions.
 
-Super User authority:
-- Global platform scope across all countries, administrative regions, municipalities, localities, sub-localities, packs and Admin Studio modules.
-- Full platform operations and staff/security governance, including the ability to grant/revoke other roles and manage critical settings.
-- Strong authentication (MFA/passkey policy to be finalized before production activation), explicit re-authentication for high-risk actions, immutable audit of sensitive reads and all privileged actions.
-- No ability to bypass authentication, audit, database authorization, safety checks or migration approval.
-- No self-approval for high-risk changes where separation-of-duties is required. Super User grants/changes and critical security changes require a second distinct approver or a documented emergency procedure with immutable audit and retrospective review.
-- Maintain at least two independently controlled owner-level recovery accounts before production reliance; do not weaken the initial single-owner bootstrap to achieve this.
+Do not split these into separately approved product phases. Build the integrated application and keep working until the complete product is delivered.
 
-Use **Super User** consistently in UI labels, documentation and role-template identifiers. If an internal stable identifier is needed, use a documented identifier such as `super_user`; do not silently retain conflicting user-facing "Super Admin" labels.
+## Build from the actual repository
 
-## 2. Mandatory reading order
+1. Inspect the repository and confirm there is no existing application source before choosing a stack.
+2. Select and implement a maintainable TypeScript full-stack web stack appropriate to the repository and deployment environment. Do not stop to submit a stack proposal for approval; record the selected versions and rationale in the repository and proceed.
+3. Create the application source, server/API layer, typed data access, migrations only when separately approved, worker/queue integration, environment validation, tests and deployment configuration.
+4. Use the existing Findlyts Supabase project as the single canonical database. Do not create a second production database or duplicate venue/event system.
+5. Use the bundled registry at `docs/venue-packs/installed-pack-registry.json` as the source for the seven built-in packs. Move/copy it into the application's build assets through the normal build process and test clean-install availability.
 
-Before implementation:
-1. `AGENTS.md`
-2. `README.md`
-3. `docs/00-master-specification.md`
-4. `docs/product/module-map.md`
-5. `docs/implementation/structure-gate.md`
-6. `docs/database/README.md` and every linked database specification
-7. `docs/database/live-supabase-inventory.md` (dated read-only snapshot, not a substitute for live inspection)
-8. `docs/database/venue-domain-data-model.md` and `docs/database/security-and-migration-gate.md`
-9. `docs/security/admin-studio-access-control.md`
-10. Relevant architecture, backend, UI, geography, venues, venue-packs, events, AI, sync, ticketing and operations specifications.
+## Functional completeness, not demo completeness
 
-Follow links from those documents where they are authoritative. Resolve conflicting requirements by documenting the conflict and asking the owner; do not silently choose.
+Every visible control must perform its named operation or explain precisely why the required external integration is unavailable. No inert buttons, fake progress, simulated success, fake metrics, placeholder dashboards or sample records presented as live.
 
-## 3. Architecture constraints
+Use real Supabase Auth and verified data access. Implement the full venue and event journeys. Where a provider credential, paid service, permission or owner approval is genuinely required, implement the adapter and configuration UI, report the exact missing dependency, and keep that integration clearly unavailable until configured. This is not permission to replace it with a demo.
 
-- This is a standalone responsive web Admin Studio in its own repository. It is not the Android app, Creator Studio or a second system of record.
-- Existing FOMO Supabase project is the intended shared backend. Do not create a second database.
-- Next.js + TypeScript is a proposed baseline, not permission to assume versions, hosting or deployment. Inspect repository state and available deployment configuration first; propose the exact stack and versions before scaffolding.
-- Browser code may contain only public configuration and user-scoped session credentials. Service-role/secret keys, bot tokens and privileged credentials remain server-only and must never appear in bundles, source maps, logs or client storage.
-- Supabase Auth authenticates; a separate protected platform-staff membership and RBAC model authorizes Admin Studio.
-- Creator Studio, venue-owner, promoter, DJ, artist, scanner and venue/event staff roles never confer Admin Studio access.
-- Every privileged server action checks verified identity, active staff membership, capability, geographic/resource scope, approval rules and current revocation state. Database boundaries enforce authorization too.
-- Use the existing canonical venue/event identities and preserve UUIDs. Never create duplicate canonical records or invent physical tables.
-- No OSM/Overpass venue discovery. Do not modify protected .mwm assets. Preserve existing .fmo incremental update contract.
-- Needle 3 and Mirage provide proposals/evidence only. No AI-to-production direct writes or auto-publishing.
-- No fabricated metrics, sources, event facts, official posters, ticket links or provider capabilities.
+Fixtures may exist only in automated tests and story/test tooling, never as the default application experience and never as evidence of production connectivity.
 
-## 4. Phase 1 — authorized first build
+## Production safety is not a reason to build a demo
 
-Build only the Admin Studio foundation:
-- Inspect repository state, package manager, existing code, deployment configuration and current tests.
-- Produce a concise implementation plan and architecture decision record before changing application code.
-- Establish the app scaffold only after stack/version proposal is recorded.
-- Implement premium dark Admin Studio design tokens, typography, spacing, accessible contrast, responsive shell and navigation.
-- Implement reusable layout, page header, breadcrumbs, data table, filters, status indicators, empty/error/loading states, confirmation patterns and accessible form controls.
-- Implement sign-in and session UI plus a typed authentication adapter. Do not claim production staff authorization is complete until protected membership/RBAC is verified.
-- Implement a dashboard shell. Any fixture metrics must be visibly labelled DEMO / SAMPLE and must never masquerade as live production data.
-- Create route shells for the modules in the module map. Unbuilt modules must be clearly marked as disabled/internal preview, not presented as completed functionality or fake "coming soon" product promises.
-- Implement a safe development fixture mode, clearly separated from production configuration.
-- Add lint, type-check, unit/component tests and production build verification.
+Keep the security/database gate, but scope it correctly:
+- Build all application code, forms, validation, client/server contracts, repository adapters, review UX, queue interfaces, test doubles, migrations as proposed artifacts, and deployment wiring.
+- Inspect the live Supabase schema, grants, RLS, functions, triggers, storage, Realtime, workers and Android/.fmo consumers before activating writes.
+- Reuse verified existing contracts. Do not guess table names or bypass RLS.
+- Do not expose service-role credentials or provider secrets in browser code.
+- Do not execute production migrations, alter grants/policies, provision staff, or perform privileged canonical writes/publishing without the required exact owner approval.
+- If a secure contract is missing, finish the application path and server adapter, provide the precise migration/API contract and automated tests, and mark only that specific operation as awaiting approval. Do not downgrade the entire app to read-only or stop building unrelated functionality.
 
-Phase 1 must not implement privileged production workflows. Do not build fake backend writes or UI controls that imply an operation succeeded when it is not connected.
+The owner has approved building the product and its workflows. That is not blanket approval for destructive schema changes or privileged production operations.
 
-## 5. Phase 2 — Staff & Security interface (fixture-only until RBAC is approved)
+## UX requirements
 
-Build staff directory, invitation, role-template, capability, geographic/resource scope, expiry, second-approver, access-review, suspension/revocation and audit interfaces against typed fixtures first.
+Follow `docs/ui/admin-studio-ux-design.md`. The product must be approachable to an administrator who is not a database engineer. Make Add Venue and Discover Venues obvious. Keep geography visible. Let pack selection load instantly from the built-in registry. Provide clear review panels, useful empty states, searchable tables, responsive mobile behavior and understandable errors.
 
-Use **Super User** as the owner-level role label. Enforce that role grants cannot be self-assigned or self-approved. Do not connect real role grants until the platform-staff schema, authorization API, RLS/grants and bootstrap process have passed review and owner approval.
+## Completion standard
 
-## 6. Phase 3 — verified read-only operations
+Do not report completion until:
+- The application runs from a clean checkout using documented environment variables.
+- Login/session and protected routes work against the existing Supabase project.
+- All seven pack definitions load offline after installation.
+- A user can complete the venue creation, discovery, enrichment and review journeys.
+- A user can complete manual event creation, source-based extraction, location matching and review journeys.
+- Real connected operations are verified end-to-end; unavailable integrations are named exactly and not disguised.
+- RLS/authorization, secrets handling, validation, idempotency, audit and failure recovery are tested.
+- Lint, typecheck, unit/integration/security tests and production build pass.
+- Desktop and mobile screenshots show the actual running application, not a mockup.
+- The final report lists changed files, commit SHA, run/deploy commands, test results, connected integrations and the exact owner approvals still required.
 
-Only after the relevant read contracts and data exposure have been verified:
-- Dashboard metrics from actual queries with explicit "as of" timestamps.
-- Geography browser with country-specific administrative hierarchy, municipalities and verified locality/sub-locality descendants.
-- Read-only venue, pack and event explorers.
-- Discovery job/source monitoring.
-- AI evidence and review queues in read-only/proposal mode.
-
-Geographic selection must use canonical verified geography IDs. Municipality-wide results must group by descendant locality. Ambiguous/unmapped geography must not silently broaden a query.
-
-## 7. Database Structure Gate — remains BLOCKED
-
-The existing live Supabase inventory is a dated, read-only snapshot. Before any venue explorer beyond approved read-only contracts, venue CRUD, pack membership changes, enrichment publishing, geography editing, event publishing or staff authorization writes, complete the gate:
-- Re-inspect live schema and migration history.
-- Inspect all relevant tables, columns, constraints, indexes and foreign keys.
-- Trace every relevant trigger, function/RPC, owner, SECURITY DEFINER/INVOKER mode, search_path, EXECUTE grant and caller.
-- Inspect every relevant RLS policy and table/schema grant independently.
-- Inspect views/materialized views and RLS-bypass behavior.
-- Inspect Realtime publication, Storage buckets/policies and server/worker access paths.
-- Trace Android, Creator Studio, claims/business, events, discovery workers and .fmo package generation/consumption.
-- Determine the actual pack-membership storage and all readers/writers. Do not assume or create `venue_pack_memberships` until this is proven necessary and approved.
-- Do not repurpose `public.staff` or `profiles.is_staff` without a complete compatibility/security analysis.
-- Produce ERD, field-level compatibility map, authorization matrix, API contracts, proposed additive migration, backfill plan, rollback/forward-fix plan and verification matrix.
-- Remediate profile self-promotion and unsafe global-staff authorization paths before production Admin Studio activation.
-- Obtain explicit owner approval for the exact migration and implementation plan before applying any production change.
-
-Until the gate is DESIGN READY and the owner approves the exact plan, no migrations, table creation, RLS/grant/function/trigger changes, privileged writes, canonical venue/geography/pack edits, enrichment publishing, event publishing, .fmo release writes or real staff grants.
-
-## 8. Super User bootstrap security
-
-- Identify the owner by verified Supabase Auth stable UUID, not display name or email-domain inference.
-- Provision through a one-time server-only administrative process with tightly controlled access and audit.
-- Make bootstrap idempotent and disable/remove the bootstrap path after successful provisioning.
-- Never expose bootstrap credentials or service-role keys to the browser.
-- Require MFA/passkey and fresh authentication for high-risk actions before production enablement.
-- Audit bootstrap actor, target UUID, role, global scope, timestamp, approval/emergency basis and outcome without recording secrets.
-- Test ordinary user, Creator Studio staff/owner, unassigned authenticated user, Super User, revoked/expired staff, forged client claims and cross-scope attempts.
-- If schema/RLS does not yet safely support this, keep the account unprovisioned and report the blocker.
-
-## 9. Phase acceptance and reporting
-
-At the end of Phase 1, provide:
-- Changed-file list and architecture decisions.
-- Screenshots or equivalent visual review of desktop and mobile layouts.
-- Exact lint, type-check, test and build commands with results.
-- Clear separation of live integrations, fixtures and disabled features.
-- Security review confirming no privileged secret in browser artifacts.
-- Open assumptions, blockers and decisions needed from the owner.
-
-Do not advance to Phase 2 or Phase 3 automatically. Stop after Phase 1 and request owner review. Do not silently modify product specifications or skip a gate to make a build appear complete.
-
-
-## 10. Owner direction update — full application testing (2026-12-10)
-
-The owner has now directed GLM 5.3 to build the actual working Admin Studio application so the complete product can be tested using the existing working Supabase login and safe read access.
-
-Follow [the Full Application UI Build Brief](../ui/admin-studio-application-build.md) as the immediate implementation task. It defines the full route/module experience, visual direction, read-only integration boundaries, responsive behavior and acceptance tests.
-
-This update supersedes the earlier narrow Phase 1-only shell sequencing for UI delivery. It does **not** waive the Database Structure Gate or authorize production writes, schema changes, privileged RBAC activation, migrations, staff grants, publishing or other high-risk operations. Use real data only through verified read contracts and current RLS. Where a module lacks a verified read contract, provide a clearly labelled preview/unavailable state and report the blocker rather than guessing or fabricating data.
-
-The application source must be committed to this repository. Do not stop after writing another design proposal; implement and test the working UI, then report exact build/test results and module integration status.
-
-
-## 11. Owner direction update — venue enrichment and event creation are core capabilities
-
-The owner explicitly requires administrators to enrich venue datasets and add new events. Treat these as first-class operational workbenches, not view-only screens. Implement the complete venue enrichment and event creation/discovery/review/publishing user journeys described in [the Full Application UI Build Brief](../ui/admin-studio-application-build.md), including forms, validation, source/evidence panels, candidate-vs-canonical comparison, geographic and pack scoping, poster handling, duplicate detection, review queues and status history.
-
-The owner has approved these product capabilities. This is not approval to apply SQL, create tables, grant privileges, bypass RLS or write directly to canonical production records. Implement Draft/Preview, Proposal/Review and Apply/Publish as distinct states. Use existing verified staging contracts for persisted proposals where they exist; otherwise make the UI clearly report that persistence is not yet connected. Keep final canonical venue/pack mutations, enrichment job execution and event publishing gated until the live schema, RLS, server-side authorization, audit, idempotency, media and .fmo/mobile contracts are verified and the owner approves the relevant activation. No service-role key in browser code. Do not claim a draft was saved or an event published unless the authoritative backend confirms it.
-
-This owner direction supersedes the earlier blanket read-only wording for the intended product design. It does not waive the Database Structure Gate or authorize unsafe production writes.
+**Do not stop after a demo, shell, scaffold, mock dashboard, phase or specification update. Build the full-stack application.**
