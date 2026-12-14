@@ -59,6 +59,65 @@ Configuration changes are versioned and audited. A job records the exact profile
 
 Examples are proposed attribute families, not approved production enums. Do not display or persist a field as verified without evidence.
 
+## 5A. Venue address geocoding (Geoapify)
+
+Geoapify is the approved address-to-coordinate provider for the two explicitly authorised venue workflows only:
+
+1. **Findlyts Add Venue:** when a person adds a venue and supplies an address that needs GPS coordinates.
+2. **Admin Studio venue dataset enrichment:** when an enrichment job processes a venue with missing or invalid coordinates, or an authorised reviewer explicitly requests re-geocoding.
+
+This is a narrowly scoped venue-data capability. Do not call Geoapify for Discover, Map browsing, navigation, Plan Wizard, user profiles, ordinary location tracking, event-only location lookup, autocomplete, or general address search. Do not geocode records merely because they are viewed or included in an unrelated enrichment run.
+
+### Provider and credentials
+- Use the Geoapify Geocoding API: `GET https://api.geoapify.com/v1/geocode/search`.
+- Send the address in `text`, request `format=json`, and authenticate with the server-side `GEOAPIFY_API_KEY` environment variable.
+- The key is already supplied through the deployment's existing `.env` configuration. Read it through the server configuration/secrets layer; do not create a second credential source, hardcode it, expose it to Android/browser code, return it in responses, or commit `.env`.
+- All requests must pass through the authorised backend/service layer. The client submits the address and receives a validated result; it never calls Geoapify directly.
+- Keep the provider behind a small geocoding adapter so the venue workflows do not depend on Geoapify response shapes.
+
+### Request eligibility and idempotency
+- Add Venue: request geocoding only when an address is supplied and usable coordinates are not already provided.
+- Dataset enrichment: select only eligible canonical venues with missing/invalid coordinates, plus records explicitly selected for re-geocoding by an authorised operator.
+- Skip records with valid coordinates by default. Do not spend requests to refresh already-valid coordinates during ordinary 30-day content enrichment.
+- Normalise the address and country context before lookup; preserve the user's/source-provided original address unchanged.
+- Cache successful lookups using a stable normalised-address + country key. Reuse a cached result where appropriate; invalidate/re-run only when the address materially changes or an authorised re-geocode is requested.
+- Jobs must be idempotent, bounded, resumable and subject to Geoapify plan quotas and rate limits. Preview the eligible count and expected requests before a batch starts. Do not use unbounded parallel requests.
+
+### Result validation and review
+- Parse the `results[]` response and retain the returned formatted address, address components, `lat`, `lon`, `result_type`, `rank.confidence`, confidence levels, `rank.match_type`, datasource attribution/license and `place_id` where supplied.
+- Validate latitude/longitude ranges, non-empty result set, country consistency and compatibility with the selected geography. Store latitude from `lat` and longitude from `lon`; do not reverse them.
+- Distinguish building, street, suburb/locality and city-level results. A city-level or otherwise coarse match must never be represented as an exact street/building coordinate.
+- Exact/high-confidence results may be proposed for approval under the configured policy. Ambiguous, low-confidence, conflicting-country or coarse results must enter manual review or request address correction. Never silently accept a weak match as the venue's precise location.
+- Geocoding supplies a coordinate suggestion, not proof that a business exists, is open, belongs to a pack, or is at that address. It must not replace official-source discovery, venue verification, duplicate review or human approval.
+- If no reliable result is returned, preserve the address, leave coordinates unresolved, record the failure reason and allow manual map-pin placement/correction. Never fabricate or infer coordinates.
+
+### Persistence and provenance
+Store the accepted/proposed coordinate pair on the canonical venue only, not separately on each pack membership. Keep the exact schema aligned with the live Supabase contract; do not invent or migrate production columns without the database Structure Gate and approval.
+
+The logical geocoding evidence must include:
+- original input address and normalised query;
+- formatted address and returned address components;
+- latitude and longitude;
+- provider (`geoapify`), provider `place_id` and datasource attribution/license;
+- result type, match type and confidence metadata;
+- lookup timestamp, request/job correlation ID and outcome;
+- reviewer/approval state when applicable.
+
+Keep the raw provider observation/evidence separate from accepted canonical coordinates. Coordinate changes are shared canonical-field proposals and require the same field-level review as other high-impact location changes. Accepted changes flow through existing Supabase and incremental `.fmo` sync; they must not trigger an `.mwm` replacement or region redownload.
+
+### Operational visibility and acceptance
+The enrichment workbench must report geocoding eligible, skipped (already valid), succeeded, failed, ambiguous/awaiting review and manually corrected counts. Expose per-record reason and retry state. Do not show fake progress.
+
+Acceptance criteria:
+1. Geoapify is called only by the two authorised venue workflows above.
+2. The API key is read server-side from `GEOAPIFY_API_KEY` in the existing environment configuration and never reaches clients or source control.
+3. Valid existing coordinates are skipped unless an authorised re-geocode is requested.
+4. Batch previews show scope, eligible records and estimated provider requests; execution is rate-limited, resumable and idempotent.
+5. Building/street/locality/city precision and confidence are retained and correctly surfaced for review.
+6. Failed or ambiguous results never create guessed coordinates or silently overwrite accepted coordinates.
+7. Provider observations, attribution, timestamps and reviewer decisions are auditable.
+8. Accepted canonical coordinate updates use the existing Supabase/`.fmo` incremental sync contract and preserve protected `.mwm` assets.
+
 ## 5. Sources and AI responsibilities
 Use approved official maps/business sources, official venue/operator websites and permitted public source pages. OSM/Overpass is prohibited for FOMO venue discovery. Record source permissions and terms.
 
