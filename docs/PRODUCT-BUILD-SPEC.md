@@ -362,3 +362,14 @@ The application must:
 - Include tests proving all seven packs are present immediately after a clean install and their schemas load without a backend call.
 
 Pack rules remain binding: supermarkets, general retail and pharmacies are not Prep; places of worship are excluded from Attractions; Utilities is not a catch-all; no OSM/Overpass venue discovery.
+
+
+## 5.9 Admin Studio address geocoding interaction
+
+For Admin Studio venue dataset enrichment, the **Add Venue / Location** geocoding action opens the official Geoapify Geocoding Playground with the current address prefilled in its `query` parameter using URL encoding and `searchType=full`. The operator presses the Playground's Search button, reviews the result and presses its Copy button. Back in Admin Studio, **Import copied result** reads clipboard text after a direct user gesture; a manual paste field is mandatory as a permission/clipboard fallback. Parse and validate the JSON, display a result preview and require confirmation before creating a coordinate proposal.
+
+Do not automate the external Search/Copy buttons, scrape the Playground DOM, or assume an undocumented callback/postMessage/clipboard contract. Verify that the copied payload is JSON at runtime. The HTML class `copy-button` is descriptive only, not a stable API.
+
+The authenticated Geoapify API is the explicit, quota-consuming fallback for Admin Studio enrichment when the Playground UI or manual import path fails. Show the fallback reason and expected API usage; record the operator, reason, method and request count. Do not automatically spend API quota just because the Playground has not yet been used. A provider-wide Geoapify outage cannot be bypassed by switching between Playground and API; leave coordinates unresolved and offer manual pin placement.
+
+This manual Playground route applies only to Admin Studio enrichment. Findlyts public Add Venue remains an automated backend workflow using the authenticated API and must never require a user to operate the Playground. Both methods use identical coordinate validation, provenance and review rules. See [Venue Pack Enrichment Workbench — Venue address geocoding](venue-packs/enrichment-workbench.md#5a-venue-address-geocoding-geoapify).
