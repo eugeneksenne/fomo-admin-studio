@@ -204,6 +204,8 @@ Build source adapters behind a common interface so providers can be added withou
 
 Needle 3 is the text extraction, reasoning, reconciliation and structured proposal model. Mirage is the vision/image understanding model. Keep their responsibilities separate.
 
+Geoapify is also a governed geospatial tool in the Needle 3 venue-enrichment pipeline. The orchestrator supplies eligible address/coordinate tasks to the server-side Geoapify adapter; Needle 3 interprets returned address components and creates field-level proposals. Needle 3 never invents coordinates or calls Geoapify directly. Reuse imported Playground observations/cache first, retain Playground-first manual enrichment, require explicit approval for API fallback and explicit quota-previewed batch jobs for unattended/large-scale geocoding. All API calls share the account quota guard and public-submission reserve. Geoapify supports geographic/address fields only; it is not a business-verification or venue-discovery source. See [Needle 3 and Mirage AI architecture](ai/needle3-and-mirage.md#geoapify-integration-in-needle-3-venue-enrichment).
+
 Pipeline:
 1. Acquire a permitted source payload.
 2. Store provenance and raw observation under approved retention.
