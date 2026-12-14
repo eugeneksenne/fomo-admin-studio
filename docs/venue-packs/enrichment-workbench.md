@@ -99,13 +99,50 @@ The Playground link is an external manual workflow, not an API integration. Do n
 - The key is already supplied through the deployment's existing `.env` configuration. Read it through the server configuration/secrets layer; do not create a second credential source.
 - All requests must pass through the authorised backend/service layer. Keep the provider behind a small geocoding adapter so venue workflows do not depend on Geoapify response shapes.
 
+### Geoapify plan quota, rate limiting and batch strategy
+
+The currently selected Geoapify Free plan allowance is **3,000 credits per day** and **up to 5 requests per second**. Treat these as provider plan limits, not a guaranteed dedicated allowance for Admin Studio: Geoapify states that free-project usage under the same account shares the account quota. Do not assume that creating additional projects or API keys increases the allowance. Re-check the account's current plan and provider documentation before implementation or any plan change.
+
+Usage accounting:
+- A standard single-address Geocoding API request costs **1 credit**; therefore 3,000 credits/day is nominally up to 3,000 single geocoding requests before other account usage and provider-side limits.
+- Batch geocoding is a separate asynchronous workflow. Geoapify's published pricing describes **0.5 credit per address**, plus job-creation and result-retrieval overhead. The published tutorial describes batches of up to 1,000 addresses; verify current endpoint limits, response polling costs and terms against the live API documentation before implementation.
+- Do not count Playground-assisted manual lookups as authenticated API credits unless Geoapify's current plan documentation says otherwise. Track them separately from authenticated API usage.
+- The daily allowance is shared across all projects/keys in the same account. Admin Studio must not assume it owns the full quota; other Findlyts services or projects may consume it.
+
+Central quota guard:
+- Route every authenticated Geoapify request (public Add Venue, Admin Studio fallback and any approved batch job) through one server-side rate/quota guard and usage ledger.
+- Enforce a configurable application-wide rate ceiling below the provider's 5 RPS maximum. Use **4 RPS as the initial operational default**, with a shared token bucket/leaky-bucket limiter across all workers and app instances; never let each worker independently use the full rate.
+- Track daily credits, request count, endpoint/method, project/account scope where known, initiator, purpose, correlation/job ID, result and timestamp. Reconcile estimated usage against provider account usage when an authoritative usage source is available; label estimates as estimates.
+- Make a configurable daily reserve for interactive public Add Venue requests. A **20% reserve is an initial suggested default**, not a fixed provider rule; expose it as configuration and tune it using actual public demand. Admin batch/fallback jobs must not consume the protected reserve.
+- Before an API fallback or batch starts, show estimated requests and credits, remaining estimated budget, protected reserve and the effect on public capacity. Require explicit operator confirmation for quota-consuming Admin Studio fallback/batch work.
+- Give interactive public Add Venue requests priority over background Admin Studio work. Pause/defer low-priority jobs when the remaining budget reaches the configured reserve or when usage cannot be reliably estimated.
+- Cache successful geocoding results by normalised address + country. Skip valid existing coordinates by default and reuse valid cached observations where address identity is unchanged.
+
+Failure and recovery:
+- Handle HTTP 429 and quota exhaustion as controlled states: stop or pause the affected job, record the provider response safely, and do not spin on retries.
+- For transient throttling/network errors, use bounded exponential backoff with jitter and respect provider retry guidance/headers when present. Do not retry permanent invalid-address responses as if they were transient.
+- If quota is exhausted, defer Admin Studio jobs until the next quota window or an authorised plan adjustment; public Add Venue must fail gracefully with coordinates unresolved and allow manual pin placement. Never fabricate coordinates.
+- Show quota state as available/estimated, warning, reserve-protected, exhausted or unknown. Unknown must not be displayed as zero usage or as guaranteed capacity.
+
+Batch enrichment policy:
+- Keep the Playground-first/manual-import method as the default Admin Studio path for individual operator-assisted address resolution.
+- For large eligible datasets, offer an explicit **Batch geocode** job using Geoapify's authenticated batch endpoint only after previewing the exact number of addresses, estimated credits including job/result overhead, batch size, expected duration and public reserve impact.
+- Batch is an API-consuming operation, not a hidden automatic fallback. Require explicit operator initiation and permission. Keep batches bounded (up to the currently documented provider maximum, verified at implementation), resumable where endpoint semantics allow, idempotent, and checkpointed.
+- Do not use the Playground's undocumented/demo internals for bulk or background processing. Keep standard API fallback and batch geocoding as distinct methods in the UI, audit and metrics.
+
+Official provider references (revalidate before implementation):
+- [Geoapify pricing](https://www.geoapify.com/pricing/) — plan allowance and request limits.
+- [Geoapify pricing details](https://www.geoapify.com/pricing-details/) — per-request and batch credit accounting.
+- [Geoapify Geocoding API documentation](https://apidocs.geoapify.com/docs/geocoding/) — request contract and current limits.
+- [Geoapify batch geocoding tutorial](https://www.geoapify.com/tutorial/geocoding-python/) — batch workflow example and published batch sizing.
+
 ### Request eligibility, quota protection and idempotency
 - Dataset enrichment: select only eligible canonical venues with missing/invalid coordinates, plus records explicitly selected for re-geocoding by an authorised operator.
 - Skip records with valid coordinates by default. Do not spend requests to refresh already-valid coordinates during ordinary 30-day content enrichment.
 - Normalise the address and country context before lookup; preserve the user's/source-provided original address unchanged.
 - Cache successful lookups using a stable normalised-address + country key. Reuse a cached result where appropriate; invalidate/re-run only when the address materially changes or an authorised re-geocode is requested.
 - Before any API fallback batch, preview eligible records, expected API requests and estimated quota use. Jobs must be idempotent, bounded, resumable and subject to plan quotas/rate limits. Do not use unbounded parallel requests.
-- Track Playground imports and authenticated API calls separately. Dashboard counters must distinguish Playground-assisted results, API fallback requests, skipped records, failures and unresolved records.
+- Track Playground imports, single-request API fallbacks and API batch jobs separately. Dashboard counters must distinguish Playground-assisted results, API requests/credits (estimated and reconciled where possible), batch address count and overhead, skipped records, failures and unresolved records. Usage accounting belongs in a provider-usage/job ledger, not in the canonical venue row.
 
 ### Result validation and review
 - Parse the `results[]` response and retain the returned formatted address, address components, `lat`, `lon`, `result_type`, `rank.confidence`, confidence levels, `rank.match_type`, datasource attribution/license and `place_id` where supplied.
@@ -124,7 +161,7 @@ The logical geocoding evidence must include:
 - latitude and longitude;
 - provider (`geoapify`), provider `place_id` and datasource attribution/license;
 - result type, match type and confidence metadata;
-- acquisition method (`playground_clipboard` or `api`), lookup timestamp, request/job correlation ID and outcome;
+- acquisition method (`playground_clipboard`, `api` or `api_batch`), lookup timestamp, request/job correlation ID and outcome;
 - for API fallback: fallback reason, authenticated request count and operator/initiator;
 - reviewer/approval state when applicable.
 
@@ -146,6 +183,9 @@ Acceptance criteria:
 10. Failed or ambiguous results never create guessed coordinates or silently overwrite accepted coordinates.
 11. Provider observations, acquisition method, attribution, timestamps and reviewer decisions are auditable.
 12. Accepted canonical coordinate updates use the existing Supabase/`.fmo` incremental sync contract and preserve protected `.mwm` assets.
+13. Authenticated Geoapify traffic is centrally rate-limited below 5 RPS, daily account usage is budgeted across projects/keys, and interactive public Add Venue capacity is protected by a configurable reserve.
+14. API quota exhaustion/429 pauses or defers background jobs without retry storms; users can see estimated usage, reserve and recovery state.
+15. Large dataset geocoding is an explicit batch job with a pre-run credit estimate that includes batch job/result overhead; it never runs through undocumented Playground automation.
 
 ## 5. Sources and AI responsibilities
 Use approved official maps/business sources, official venue/operator websites and permitted public source pages. OSM/Overpass is prohibited for FOMO venue discovery. Record source permissions and terms.
