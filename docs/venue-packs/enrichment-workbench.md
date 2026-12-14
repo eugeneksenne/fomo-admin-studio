@@ -61,33 +61,57 @@ Examples are proposed attribute families, not approved production enums. Do not 
 
 ## 5A. Venue address geocoding (Geoapify)
 
-Geoapify is the approved address-to-coordinate provider for the two explicitly authorised venue workflows only:
+Geoapify is the approved address-to-coordinate provider for two narrowly scoped workflows:
 
-1. **Findlyts Add Venue:** when a person adds a venue and supplies an address that needs GPS coordinates.
-2. **Admin Studio venue dataset enrichment:** when an enrichment job processes a venue with missing or invalid coordinates, or an authorised reviewer explicitly requests re-geocoding.
+1. **Findlyts public Add Venue:** when a person submits a venue with an address and usable GPS coordinates are needed, use the authenticated Geoapify API through the backend.
+2. **Admin Studio venue dataset enrichment:** use the no-key Geoapify Geocoding Playground as the operator-assisted primary method to conserve authenticated API quota. Use the authenticated API only as a fallback when the Playground workflow cannot be completed.
 
-This is a narrowly scoped venue-data capability. Do not call Geoapify for Discover, Map browsing, navigation, Plan Wizard, user profiles, ordinary location tracking, event-only location lookup, autocomplete, or general address search. Do not geocode records merely because they are viewed or included in an unrelated enrichment run.
+Do not call Geoapify for Discover, Map browsing, navigation, Plan Wizard, user profiles, ordinary location tracking, event-only location lookup, autocomplete, or general address search. Do not geocode records merely because they are viewed or included in an unrelated enrichment run.
 
-### Provider and credentials
-- Use the Geoapify Geocoding API: `GET https://api.geoapify.com/v1/geocode/search`.
-- Send the address in `text`, request `format=json`, and authenticate with the server-side `GEOAPIFY_API_KEY` environment variable.
-- The key is already supplied through the deployment's existing `.env` configuration. Read it through the server configuration/secrets layer; do not create a second credential source, hardcode it, expose it to Android/browser code, return it in responses, or commit `.env`.
-- All requests must pass through the authorised backend/service layer. The client submits the address and receives a validated result; it never calls Geoapify directly.
-- Keep the provider behind a small geocoding adapter so the venue workflows do not depend on Geoapify response shapes.
+### Admin Studio primary method: Playground + clipboard import
+The enrichment workbench's **Add Venue / Location** action must launch the official Geoapify Geocoding Playground with the current venue address prefilled. Construct the link by URL-encoding the complete address in the Playground's `query` parameter and retaining its full-search mode:
 
-### Request eligibility and idempotency
-- Add Venue: request geocoding only when an address is supplied and usable coordinates are not already provided.
+`https://apidocs.geoapify.com/playground/geocoding/?searchType=full&query={URL_ENCODED_ADDRESS}#geocoding`
+
+The interaction is operator-assisted:
+1. Admin enters or confirms the venue address in Admin Studio and selects **Add Venue / Location** (or the explicit **Open Geoapify Playground** action in the geocoding step).
+2. Open the Playground in a new tab/window with the address prefilled. Do not submit the external form, simulate clicks, inject scripts, scrape its DOM, or automate the Playground's Search button.
+3. The operator presses the Playground's own **Search** button and reviews the returned result.
+4. The operator presses the Playground result panel's **Copy** button. The copied payload is expected to be the JSON result; treat clipboard contents as untrusted input and validate its actual format rather than relying on the button's HTML alone.
+5. The operator returns to Admin Studio and selects **Import copied result**. Use the browser Clipboard API only after a direct user gesture and handle denied/unavailable clipboard permissions. Also provide a paste-into-text-area fallback so the operator can paste the copied JSON manually.
+6. Parse the JSON, show a readable result preview (formatted address, result type, house number, coordinates, confidence, match type and datasource), validate it, and let the operator confirm import. Never save merely because text was pasted or copied.
+7. Store the raw imported observation and provenance, then create a coordinate proposal for the existing review/approval flow. Do not silently overwrite accepted canonical coordinates.
+
+The Playground link is an external manual workflow, not an API integration. Do not assume the external page exposes a supported callback, postMessage contract, DOM selector, or clipboard format until verified. The HTML class `copy-button` identifies the visible control but is not a stable integration API. If clipboard access is blocked, the manual paste fallback must remain available.
+
+### API fallback for Admin Studio enrichment
+- Offer **Use Geoapify API instead** when the Playground cannot load, search, copy, import, parse, or return a usable result, or when an authorised operator explicitly chooses the fallback.
+- The API fallback must call `GET https://api.geoapify.com/v1/geocode/search` through the authorised server-side geocoding adapter, with the address in `text`, `format=json`, and the server-side `GEOAPIFY_API_KEY`.
+- Do not automatically call the API merely because the operator has not yet completed the Playground steps. Require an explicit fallback action (or a separately approved, auditable fallback policy) to avoid unexpected quota consumption.
+- Display the reason for fallback and confirm that an authenticated API request will be used. Record the fallback reason and API usage.
+- The Playground is still a Geoapify service. This fallback only helps when the Playground UI/manual transfer path fails while the underlying geocoding service/API remains available. If Geoapify's geocoding service itself is unavailable, leave coordinates unresolved and allow manual map-pin placement/correction; do not imply that the API can overcome a provider-wide outage.
+- The Playground's no-key interactive access must be used only within its published terms and intended usage. Do not automate or repurpose an undocumented demo endpoint for bulk/background requests. For bulk jobs, use bounded operator-assisted Playground lookups or the authenticated API fallback with quota preview and rate limits.
+
+### Findlyts public Add Venue: authenticated API
+- Public app submissions must not depend on a human opening the Playground, copying JSON or granting clipboard access.
+- Call the authenticated API through the backend only when an address is supplied and usable coordinates are not already provided.
+- Keep `GEOAPIFY_API_KEY` server-side. Never expose it to Android/browser code, return it in responses, hardcode it, or commit `.env`.
+- The key is already supplied through the deployment's existing `.env` configuration. Read it through the server configuration/secrets layer; do not create a second credential source.
+- All requests must pass through the authorised backend/service layer. Keep the provider behind a small geocoding adapter so venue workflows do not depend on Geoapify response shapes.
+
+### Request eligibility, quota protection and idempotency
 - Dataset enrichment: select only eligible canonical venues with missing/invalid coordinates, plus records explicitly selected for re-geocoding by an authorised operator.
 - Skip records with valid coordinates by default. Do not spend requests to refresh already-valid coordinates during ordinary 30-day content enrichment.
 - Normalise the address and country context before lookup; preserve the user's/source-provided original address unchanged.
 - Cache successful lookups using a stable normalised-address + country key. Reuse a cached result where appropriate; invalidate/re-run only when the address materially changes or an authorised re-geocode is requested.
-- Jobs must be idempotent, bounded, resumable and subject to Geoapify plan quotas and rate limits. Preview the eligible count and expected requests before a batch starts. Do not use unbounded parallel requests.
+- Before any API fallback batch, preview eligible records, expected API requests and estimated quota use. Jobs must be idempotent, bounded, resumable and subject to plan quotas/rate limits. Do not use unbounded parallel requests.
+- Track Playground imports and authenticated API calls separately. Dashboard counters must distinguish Playground-assisted results, API fallback requests, skipped records, failures and unresolved records.
 
 ### Result validation and review
 - Parse the `results[]` response and retain the returned formatted address, address components, `lat`, `lon`, `result_type`, `rank.confidence`, confidence levels, `rank.match_type`, datasource attribution/license and `place_id` where supplied.
 - Validate latitude/longitude ranges, non-empty result set, country consistency and compatibility with the selected geography. Store latitude from `lat` and longitude from `lon`; do not reverse them.
 - Distinguish building, street, suburb/locality and city-level results. A city-level or otherwise coarse match must never be represented as an exact street/building coordinate.
-- Exact/high-confidence results may be proposed for approval under the configured policy. Ambiguous, low-confidence, conflicting-country or coarse results must enter manual review or request address correction. Never silently accept a weak match as the venue's precise location.
+- Apply the same validation and review policy to Playground-imported results and API responses. A result's origin must not weaken validation. Exact/high-confidence results may be proposed for approval under the configured policy. Ambiguous, low-confidence, conflicting-country or coarse results must enter manual review or request address correction.
 - Geocoding supplies a coordinate suggestion, not proof that a business exists, is open, belongs to a pack, or is at that address. It must not replace official-source discovery, venue verification, duplicate review or human approval.
 - If no reliable result is returned, preserve the address, leave coordinates unresolved, record the failure reason and allow manual map-pin placement/correction. Never fabricate or infer coordinates.
 
@@ -100,23 +124,28 @@ The logical geocoding evidence must include:
 - latitude and longitude;
 - provider (`geoapify`), provider `place_id` and datasource attribution/license;
 - result type, match type and confidence metadata;
-- lookup timestamp, request/job correlation ID and outcome;
+- acquisition method (`playground_clipboard` or `api`), lookup timestamp, request/job correlation ID and outcome;
+- for API fallback: fallback reason, authenticated request count and operator/initiator;
 - reviewer/approval state when applicable.
 
 Keep the raw provider observation/evidence separate from accepted canonical coordinates. Coordinate changes are shared canonical-field proposals and require the same field-level review as other high-impact location changes. Accepted changes flow through existing Supabase and incremental `.fmo` sync; they must not trigger an `.mwm` replacement or region redownload.
 
 ### Operational visibility and acceptance
-The enrichment workbench must report geocoding eligible, skipped (already valid), succeeded, failed, ambiguous/awaiting review and manually corrected counts. Expose per-record reason and retry state. Do not show fake progress.
+The enrichment workbench must report Playground-assisted imports, API fallback requests, API quota use where available, eligible, skipped (already valid), succeeded, failed, ambiguous/awaiting review and manually corrected counts. Expose per-record reason, acquisition method and retry/fallback state. Do not show fake progress.
 
 Acceptance criteria:
-1. Geoapify is called only by the two authorised venue workflows above.
-2. The API key is read server-side from `GEOAPIFY_API_KEY` in the existing environment configuration and never reaches clients or source control.
-3. Valid existing coordinates are skipped unless an authorised re-geocode is requested.
-4. Batch previews show scope, eligible records and estimated provider requests; execution is rate-limited, resumable and idempotent.
-5. Building/street/locality/city precision and confidence are retained and correctly surfaced for review.
-6. Failed or ambiguous results never create guessed coordinates or silently overwrite accepted coordinates.
-7. Provider observations, attribution, timestamps and reviewer decisions are auditable.
-8. Accepted canonical coordinate updates use the existing Supabase/`.fmo` incremental sync contract and preserve protected `.mwm` assets.
+1. Admin Studio's Add Venue / Location geocoding action opens the official Playground with the address prefilled in the full-search query parameter.
+2. The operator can use the Playground Search and Copy controls, then import the copied JSON or paste it manually into Admin Studio.
+3. Admin Studio validates and previews imported JSON before creating a proposal; no automatic acceptance or overwrite occurs.
+4. The authenticated API is the explicit fallback for Admin Studio enrichment when the Playground workflow fails, and API usage is recorded.
+5. Findlyts public Add Venue continues to use the authenticated backend API, never the manual Playground workflow.
+6. The API key is read server-side from `GEOAPIFY_API_KEY` in the existing environment configuration and never reaches clients or source control.
+7. Valid existing coordinates are skipped unless an authorised re-geocode is requested.
+8. API fallback previews show expected requests/quota use; execution is rate-limited, resumable and idempotent.
+9. Building/street/locality/city precision and confidence are retained and correctly surfaced for review.
+10. Failed or ambiguous results never create guessed coordinates or silently overwrite accepted coordinates.
+11. Provider observations, acquisition method, attribution, timestamps and reviewer decisions are auditable.
+12. Accepted canonical coordinate updates use the existing Supabase/`.fmo` incremental sync contract and preserve protected `.mwm` assets.
 
 ## 5. Sources and AI responsibilities
 Use approved official maps/business sources, official venue/operator websites and permitted public source pages. OSM/Overpass is prohibited for FOMO venue discovery. Record source permissions and terms.
