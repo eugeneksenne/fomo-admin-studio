@@ -121,6 +121,9 @@ The workbench offers:
 
 Before a batch starts, show the selected geography, pack, candidate count, source plan, expected fields, rate limits, estimated cost/usage if known and duplicate risk. Allow confirmation, pause/resume/cancel/retry where supported. Jobs must be idempotent and resumable.
 
+**Address geocoding boundary (binding):** Geoapify is used only for (a) the Findlyts Add Venue flow when a person supplies an address and GPS coordinates are needed, and (b) Admin Studio venue dataset enrichment for eligible records missing/invalid coordinates or an explicitly authorised re-geocode. It is not a general location provider for browsing, Discover, Map, navigation, Plan Wizard, profiles, tracking, event-only lookup or autocomplete. Requests run server-side through the shared geocoding adapter using the existing `GEOAPIFY_API_KEY` environment secret; never expose the key to clients or commit `.env`. Skip valid coordinates by default. Validate result precision/confidence and country/geography, preserve original address and provider provenance, and send ambiguous/coarse results for review. A geocode is a location suggestion, not venue-existence or business-verification evidence. See [Venue Pack Enrichment Workbench](venue-packs/enrichment-workbench.md#5a-venue-address-geocoding-geoapify).
+
+
 ### 5.4 Field-level review
 Show proposed values alongside currently accepted values, with source citation/evidence, retrieved timestamp, provider, model/version, confidence, validation result and change impact. Actions: accept, edit then accept, reject with reason, request more evidence, mark unresolved.
 
