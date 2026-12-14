@@ -92,6 +92,21 @@ The Playground link is an external manual workflow, not an API integration. Do n
 - The Playground is still a Geoapify service. This fallback only helps when the Playground UI/manual transfer path fails while the underlying geocoding service/API remains available. If Geoapify's geocoding service itself is unavailable, leave coordinates unresolved and allow manual map-pin placement/correction; do not imply that the API can overcome a provider-wide outage.
 - The Playground's no-key interactive access must be used only within its published terms and intended usage. Do not automate or repurpose an undocumented demo endpoint for bulk/background requests. For bulk jobs, use bounded operator-assisted Playground lookups or the authenticated API fallback with quota preview and rate limits.
 
+### Needle 3 integration with Geoapify
+
+Needle 3 venue enrichment must use Geoapify as the approved source of geospatial observations when eligible address/coordinate fields need enrichment. Needle 3 is the reasoning and reconciliation layer; Geoapify is the geocoding/address-component provider. The orchestrator—not the model—calls the server-side adapter.
+
+- Trigger only when coordinates/address geography are missing, invalid, inconsistent or explicitly selected for re-geocoding. Do not call Geoapify for every Needle 3 run, and do not spend credits when valid coordinates or a valid cached result already exist.
+- Needle 3 prepares and normalises the address query with country/geography context while preserving the original submitted/source address. It may consume a previously imported Playground JSON observation without an authenticated API request.
+- For individual operator-assisted Admin Studio enrichment, Playground remains primary. Needle 3 must not automate the Playground or pretend it can read its clipboard; it processes the imported result after the operator completes the flow.
+- If the Playground/import path fails, an operator may explicitly approve the single-address API fallback. For unattended or large-scale AI enrichment, use an explicitly initiated, quota-previewed Geoapify batch job; no silent per-record API calls from Needle 3.
+- Every approved API/batch request is executed by the shared server-side Geoapify adapter and quota guard. Needle 3 never receives GEOAPIFY_API_KEY, calls Geoapify directly, bypasses rate limits or changes the daily reserve.
+- Return the raw provider observation to the AI pipeline. Needle 3 can map returned address components into proposed geography fields, reconcile them against other evidence and explain conflicts. Deterministic code validates coordinate ranges, country/geography consistency, precision and required schema; model confidence cannot override failed validation.
+- Geoapify-derived fields are limited to returned geospatial/address observations. Do not treat Geoapify as evidence of business existence, identity, pack eligibility, services, hours, contact details, official URLs or event facts.
+- Store raw Geoapify response, Needle 3 interpretation, deterministic validation and accepted canonical values as distinct records/states. Create field-level proposals only; human review remains mandatory for ambiguous/coarse/conflicting location results.
+- Preserve method provenance (playground_clipboard, api, api_batch), model/prompt version, provider place ID, datasource attribution/license, query, timestamp and job correlation ID.
+
+See [Needle 3 and Mirage AI architecture](../ai/needle3-and-mirage.md#geoapify-integration-in-needle-3-venue-enrichment).
 ### Findlyts public Add Venue: authenticated API
 - Public app submissions must not depend on a human opening the Playground, copying JSON or granting clipboard access.
 - Call the authenticated API through the backend only when an address is supplied and usable coordinates are not already provided.
