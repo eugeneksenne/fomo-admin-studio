@@ -30,5 +30,10 @@ Signals: normalized name, brand/branch, phone, official domain, address, coordin
 ## Enrichment
 Keep source observations separate from accepted values. Prefer official venue/business sources. Re-enrich after 30 days; source changes can trigger earlier review. Conflicts create review tasks, not silent overwrites.
 
+
+
+### Address geocoding and coordinate provenance
+Geoapify is the approved geocoder only for Findlyts Add Venue when an address is supplied and coordinates are needed, and Admin Studio venue dataset enrichment for missing/invalid coordinates or explicitly authorised re-geocoding. No Geoapify calls for general search, browsing, navigation, tracking, profiles or event-only location lookup. Calls are server-side using the existing `GEOAPIFY_API_KEY` environment secret; never expose the key to clients or commit `.env`. Preserve the original address and store provider observation separately from accepted canonical coordinates. Retain latitude, longitude, formatted address/components, result precision/type, match type, confidence, provider place ID, attribution/license, lookup time and review outcome where available. Skip valid coordinates by default. Coarse, ambiguous, conflicting or low-confidence matches require review; failed lookups leave coordinates unresolved. Geocoding is not evidence that a venue exists or is verified. Accepted coordinate changes remain canonical shared-field changes and use the existing Supabase/`.fmo` incremental sync; never modify protected `.mwm` assets.
+
 ## Coverage
 Existing target: at least 100 eligible venues per pack per target city/market. Quality overrides count. Show verified, candidate, stale, disputed and excluded totals separately.
