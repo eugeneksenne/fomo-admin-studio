@@ -1,12 +1,12 @@
 ---
 title: "Create Event Screen Specifications"
-version: "1.2.0"
+version: "1.3.0"
 last_updated: "2026-12-19"
 ---
 
 # Create Event — Screen-by-Screen UX Specifications
 
-**Specification set:** v1.2.0  
+**Specification set:** v1.3.0  
 **Parent document:** [Complete Create Event UX & Functional Requirements](../create-event-ux-functional-specification.md)
 
 This folder contains implementation-focused specifications. Each screen document defines layout, controls, interaction states, validation, navigation, persistence and acceptance checks.
@@ -41,3 +41,11 @@ This folder contains implementation-focused specifications. Each screen document
 - The initial wizard attaches at most one Flash Drop; event management can manage additional drops.
 - Flash Drops are physical venue promotions. Users visit the venue to claim; there is no in-app claim, reservation, voucher, QR redemption or redemption-code flow.
 - Do not invent database fields or migrations from UX documents. Reconcile with live contracts first.
+
+## v1.3.0 reconciliation
+
+The owner's complete Create Event brief is incorporated as a source of additional requirements, with the latest explicit product decisions taking precedence where requirements conflict. The master specification, six screen contracts, shared rules, decision register and design review are the coordinated authority.
+
+Preserved additions include poster upload/crop/replace and optional approved poster creation; authenticated organiser identity; configurable event categories; expanded ticket types and ticket configuration; template preview and centrally managed template categories; review summaries and edit shortcuts; draft restoration; accessibility; analytics; and acceptance coverage.
+
+Conflicts resolved: date/time remain on Screen 1; category and short description remain on Screen 3; location remains on Screen 2; Free Entry is an explicit admission mode; Flash Drops have no expiry, claim quantity, voucher, reservation, QR or redemption-code workflow.
