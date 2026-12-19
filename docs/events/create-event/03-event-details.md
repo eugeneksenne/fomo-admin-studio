@@ -1,6 +1,6 @@
 ---
 title: "Create Event — Screen 3: Event Details"
-version: "1.1.0"
+version: "1.3.0"
 last_updated: "2026-12-19"
 ---
 
@@ -87,3 +87,10 @@ Optional multi-line field for ID requirements, entry policy, re-entry policy, se
 - Character limit is enforced without truncating user text silently.
 - Optional fields can remain empty.
 - Review displays the exact saved values.
+
+## Reconciled requirements
+
+- Screen 3 owns the configurable event category and short description as well as age restriction, dress code, music genres, full description, amenities and additional information.
+- Preserve the distinction between short discovery-card summary and full event description.
+- Category taxonomy must be remotely/configurably extensible; do not hard-code persistence around the initial Nightlife, Food, Prep, Travel and Other values.
+- Optional sections remain optional; required publishing fields and limits must be validated without silently truncating user input.
