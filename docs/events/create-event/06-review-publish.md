@@ -1,6 +1,6 @@
 ---
 title: "Create Event — Screen 6: Review and Publish"
-version: "1.1.0"
+version: "1.3.0"
 last_updated: "2026-12-19"
 ---
 
@@ -91,3 +91,12 @@ Show event name, published status, date/time and venue, plus actions to view eve
 - Event and Flash Drop publication are ordered safely.
 - Partial failure can be retried without duplicate event creation.
 - Draft save never publishes.
+
+## Reconciled requirements
+
+- Review includes the actual event poster, name, event type, category, short description, date/time/timezone, confirmed location, event details, admission mode/tickets, optional Flash Drop, visibility and supported notification preference.
+- Every section has a working Edit shortcut to its owning step; return to Review after edits and preserve all unrelated values.
+- Show only configured optional values. Do not show obsolete Flash Drop validity/expiry, claim quantity or redemption conditions.
+- Publish validation must include role/venue permissions, media completion, required event details, confirmed physical location/timezone, admission configuration and Flash Drop venue association.
+- Publish is idempotent. If event publication succeeds but Flash Drop publication fails, retain the published event and offer a safe Flash Drop-only retry.
+- Analytics track workflow outcomes without collecting free-text descriptions, precise private addresses or sensitive user content.
