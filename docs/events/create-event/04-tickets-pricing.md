@@ -1,6 +1,6 @@
 ---
 title: "Create Event — Screen 4: Tickets and Pricing"
-version: "1.1.0"
+version: "1.3.0"
 last_updated: "2026-12-19"
 ---
 
@@ -92,3 +92,12 @@ Continue → Screen 5: Flash Drop. Save Draft persists all ticket records and ad
 - Table capacity is modelled and summarised separately.
 - Currency and sales windows are clear.
 - No unsupported RSVP or payment behaviour is implied.
+
+## Reconciled requirements
+
+- Supported ticket types: Early Bird, General Admission, VIP, Table Booking and Custom.
+- Free Entry is a distinct admission mode with a supported free-admission/capacity configuration. Do not model it as a Complimentary paid-ticket category with price zero.
+- Ticket editors may expose sales periods, quantity/capacity, maximum per customer, inclusions, entry conditions and transfer settings only when supported by the existing backend contract.
+- Access codes, approval gates and transfer controls are not assumed capabilities; do not display them unless the live ticketing implementation supports them.
+- Table count and seats per table remain separate from ordinary admission inventory. Prevent over-selling using the authoritative capacity contract.
+- Tickets and an event-linked Flash Drop are separate and may coexist.
