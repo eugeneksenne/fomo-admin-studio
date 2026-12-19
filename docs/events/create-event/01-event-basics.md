@@ -1,6 +1,6 @@
 ---
 title: "Create Event — Screen 1: Event Basics"
-version: "1.1.0"
+version: "1.3.0"
 last_updated: "2026-12-19"
 ---
 
@@ -95,3 +95,11 @@ If validation fails, anchor the error to the field, announce it to screen reader
 - Overnight end date is explicit and correct.
 - No location is accidentally inferred from device GPS on this screen.
 - Continue and Save Draft never publish the event.
+
+## Reconciled requirements
+
+- Keep this screen intentionally lean: event name, permitted event type, poster/photo, event date, start time and end time.
+- Show the authenticated organiser identity as read-only context where it helps establish who is publishing. Do not offer arbitrary personal/business profile switching.
+- Poster actions: Add, preview, Replace and Remove; non-destructive crop; actual upload progress and retry. Create Poster appears only when the approved poster tool is available.
+- Category and short description are intentionally owned by Screen 3, not this screen.
+- Date/time values are local to the event location once Screen 2 resolves the IANA timezone. Preserve the selected local date/time and require reconfirmation only when a location change changes its interpretation.
