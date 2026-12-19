@@ -1,6 +1,6 @@
 ---
 title: "Create Event — Screen 2: Location"
-version: "1.1.0"
+version: "1.3.0"
 last_updated: "2026-12-19"
 ---
 
@@ -74,3 +74,10 @@ Show the shared header, progress state, scrollable content and sticky Continue a
 - Device GPS is never silently substituted for the event venue.
 - Map, address, venue and timezone remain synchronised.
 - Online-only events cannot be selected or published in this version.
+
+## Reconciled requirements
+
+- This screen owns physical location, canonical venue/place association, confirmed coordinates and event timezone only. Event date/start/end are captured on Screen 1.
+- Public Event location is a physical place. Device GPS is an optional aid and must never be silently treated as the event venue.
+- For Public Events, retain the entered place name and address, geocode the address, show the resolved map pin and require explicit confirmation.
+- If an event-linked Flash Drop is enabled, it inherits this event's confirmed venue/location; the organiser cannot associate it with a different venue.
