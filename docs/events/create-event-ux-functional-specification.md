@@ -138,7 +138,7 @@ Primary actions must remain accessible without being obscured by system navigati
 
 ## 3. Screen 1 — Event Basics
 
-**Purpose:** Capture event identity, event type, poster and schedule. Venue/location selection is handled on Screen 2.
+**Purpose:** Capture event identity, type, poster and schedule. Location selection is handled on Screen 2.
 
 ### 3.1 Header
 - Back arrow.
@@ -146,92 +146,48 @@ Primary actions must remain accessible without being obscured by system navigati
 - Save Draft.
 - Progress: Step 1 of 6.
 
-### 3.2 Event name\n\nLabel: Event Name. Placeholder: "Enter event name..."\n\nRequired, non-empty after trimming, with a backend-aligned maximum character limit and inline validation.\n\n### 3.3 Event type\n\nRequired single selection: **Venue Event** or **Public Event**. Venue Owners may create Venue Events only. Event Organisers may create Venue Events or Public Events. Enforce permissions in the UI and on the server.\n\n### 3.4 Event poster
+### 3.2 Event name
+Required single-line field. Placeholder: "Enter event name...". Trim whitespace, enforce backend-aligned maximum length and show inline validation.
 
-Display a large portrait poster upload area.
+### 3.3 Event type
+Required single selection:
+- Venue Event.
+- Public Event.
 
-Actions:
-- Add Event Poster.
-- Create Poster.
-- Replace Poster.
-- Remove Poster.
+Venue Owners may create Venue Events only. Event Organisers may create Venue Events or Public Events. Enforce these permissions in both UI and backend.
 
-Requirements:
-- Portrait poster format; recommended aspect ratio 2:3.
-- Display image preview after upload.
-- Support image cropping.
-- Preserve original uploaded image.
-- Show upload progress and errors.
+### 3.4 Event poster / photo
+Prominent portrait upload area, recommended 2:3 ratio. Actions: Add Poster, Create Poster (only if the approved poster tool exists), Replace and Remove. Show a real preview after upload, support non-destructive cropping, preserve the original, and show upload progress/errors. A poster is required before publishing.
 
-### 3.5 Event name
+### 3.5 Event date and time
+Required:
+- Event Date.
+- Start Time.
+- End Time.
 
-Label: Event Name. Placeholder: "Enter event name..."
-
-Requirements:
-- Required field.
-- Text validation.
-- Maximum character limit.
-- Clear error messages.
+Support overnight and multi-day events. When end time falls on a later date, explicitly display the end date. Screen 2 resolves the location timezone; do not silently use device timezone before that step.
 
 ### 3.6 Event category
-
-Label: Category. Display selectable category cards or chips.
-
-Suggested categories:
-- Nightlife.
-- Food.
-- Prep.
-- Travel.
-- Other.
-
-Requirements:
-- Single category selection.
-- Clear selected state.
-- Expandable category list.
+Single selection: Nightlife, Food, Prep, Travel, Other. The category list must be extensible.
 
 ### 3.7 Short description
+Short event summary used in previews/discovery cards. Required for publishing; show character counter and backend-aligned maximum.
 
-Label: Short Description. Placeholder: "Tell people what to expect..."
+### 3.8 Organiser
+Show the authenticated authorised organiser identity (profile/business avatar, name and account type). Only allow selection among profiles the current account is authorised to represent. Do not allow arbitrary organiser impersonation.
 
-Requirements:
-- Short event summary.
-- Character counter.
-- Used in event previews and discovery cards.
-- Recommended required before publishing.
+### 3.9 Primary action
+**Continue** → Screen 2 — Location.
 
-### 3.8 Event organiser
+### 3.10 Validation
+- Event name valid.
+- Event type selected and permitted.
+- Poster uploaded for publish readiness.
+- Event date/start/end valid.
+- Category selected.
+- Organiser identity authorised.
 
-Display a selectable organiser card containing:
-- Profile or business avatar.
-- Organiser name.
-- Account type.
-- Selection indicator.
-
-Allow the organiser to choose between authorised personal and business profiles.
-
-### 3.9 Event date and time\n\nRequired fields: Event Date, Start Time and End Time. Support overnight and multi-day events and explicitly display the end date when it differs from the start date. The event timezone is confirmed on Screen 2 from the physical location; do not silently use the device timezone.\n\n### 3.10 Venue
-
-Display a selectable venue card containing:
-- Venue image.
-- Venue name.
-- Venue address.
-- Change venue action.
-
-Venue selection must use FOMO's existing venue database.
-
-### 3.11 Primary action
-
-**Continue** navigates to Screen 2 — Date & Location.
-
-### 3.12 Validation
-
-Required:
-- Event name.
-- Category.
-- Organiser.
-- Venue, unless an approved online-event format is supported.
-
-Preserve entered information when validation fails.
+Preserve all values when validation fails. Save Draft never publishes.
 
 ## 4. Screen 2 — Location
 
@@ -243,72 +199,31 @@ Preserve entered information when validation fails.
 - Save Draft.
 - Progress: Step 2 of 6.
 
-### 4.2 Date & time
+### 4.2 Venue Event — Venue Owner
+Show only canonical FOMO venues the authenticated Venue Owner is authorised to manage. Preselect when exactly one eligible venue exists; otherwise allow selection from the authorised list. The owner may switch only to another authorised venue.
 
-Section heading: Date & Time. Helper text: "When is your event?"
+### 4.3 Venue Event — Event Organiser
+Search and select from FOMO's existing venue database. Show venue image, name and full address. Bind the event to the canonical venue record. If the venue is missing, use the established venue request/add-location flow; do not silently create an unverified venue.
 
-Fields:
-- Event Date.
-- Start Time.
-- End Time.
+### 4.4 Public Event — Event Organiser
+Capture the public-facing physical place name and address. Provide address search and manual correction. Device GPS may assist but must never be assumed to be the event venue. Resolve coordinates from the selected/entered address and require the organiser to confirm the map pin. Online-only events are not supported in this version.
 
-Requirements:
-- Calendar date picker.
-- Start-time picker.
-- End-time picker.
-- Support events crossing midnight.
-- Support multi-day events where applicable.
-- Display the correct end date for overnight events.
-
-### 4.3 Venue
-
-Display:
-- Venue name.
-- Full address.
-- Change venue action.
-
-Allow organisers to change the venue.
-
-### 4.4 Map preview
-
-Display an interactive map preview.
-
-Requirements:
-- Show the selected venue pin.
-- Show venue location.
-- Allow map inspection.
-- Allow venue location confirmation.
-- Provide route/directions access where supported.
-
-The map must correspond to the selected venue and address.
-
-### 4.5 Distance and travel information
-
-Where supported, display:
-- Distance.
-- Estimated travel time.
-- Transport mode.
-
-Only show calculated values based on available location and routing data.
+### 4.5 Map preview
+Show the confirmed venue/place pin and address. Allow map inspection and pin correction where supported. Keep venue name, address and coordinates synchronised. Do not show travel estimates unless supported routing data is available.
 
 ### 4.6 Timezone
-
-Automatically determine the timezone from the selected venue. Example: SAST — GMT +2:00.
-
-Use venue-local time for event scheduling and attendee-facing displays.
+Resolve the IANA timezone from the confirmed physical location and display a human-readable label, e.g. SAST (UTC+02:00). If the location changes, re-evaluate timezone and explain any effect on the event's local date/time. Store event instants and timezone according to the backend contract.
 
 ### 4.7 Primary action
-
-**Continue** navigates to Screen 3 — Event Details.
+**Continue** → Screen 3 — Event Details.
 
 ### 4.8 Validation
+- Venue Event: canonical venue selected and confirmed.
+- Public Event: place name, address, resolved coordinates and confirmed map pin.
+- Valid IANA timezone resolved.
+- Account and venue permissions verified server-side.
 
-- Event date required.
-- Start time required.
-- End time required.
-- End must be after start, accounting for overnight events.
-- Venue must be confirmed.
-- Valid timezone required.
+Preserve all entered information on errors.
 
 ## 5. Screen 3 — Event Details
 
@@ -1042,19 +957,20 @@ The feature is considered ready when:
 25. Publishing failures do not destroy entered information.
 26. The complete experience follows FOMO's premium dark design system.
 
-## 15. Open product decisions
+## 15. Finalised product decisions (v1.1.0)
 
-The following decisions must be finalised before implementation:
-1. Can organisers attach multiple Flash Drops during initial event creation, or only one?
-2. Can events be published without tickets using RSVP or free-entry mode?
-3. Are online events supported?
-4. Is event visibility configured in this wizard or elsewhere?
-5. Can Flash Drops activate independently of event publishing?
-6. Are Flash Drop templates managed through an administrative content system?
-7. Can a Flash Drop be associated with multiple events?
-8. Can organisers edit or pause an active Flash Drop?
-9. Can Flash Drops have redemption codes or QR-based redemption?
-10. Can an event have both ticket sales and a separate promotional offer?
+1. **Multiple Flash Drops during initial creation:** one attached Flash Drop maximum in the six-step wizard. Additional drops are managed through Event Management.
+2. **Free events / RSVP:** Free Entry is supported through an explicit Complimentary/Free Entry admission mode. A separate RSVP/reservation workflow is not introduced in this version.
+3. **Online events:** not supported in this version. Events require a physical venue/place.
+4. **Visibility:** Public/Private is configured on Screen 6 — Review & Publish.
+5. **Flash Drop activation:** an event-linked Flash Drop may be drafted with the event but cannot become public before the parent event is successfully published. It may then be Active or Scheduled.
+6. **Template management:** templates are centrally managed and versioned in an admin-managed content library.
+7. **Flash Drop event association:** one event-linked Flash Drop belongs to one event in this version. Standalone Flash Drops have no event association.
+8. **Editing/pausing:** organisers may edit or pause through Event Management, subject to server-authoritative lifecycle rules.
+9. **Redemption:** no in-app claim, QR, voucher, redemption-code or reservation flow. Users visit the physical venue to claim.
+10. **Tickets plus promotion:** events may have ticket sales and a separate Flash Drop promotion simultaneously.
+
+See [Product Decision Register](create-event/product-decisions.md) and the six implementation-ready screen specifications in [create-event/](create-event/).
 
 ## 16. Final product direction
 
@@ -1081,5 +997,5 @@ This document defines the product UX and functional requirements. It does not au
 Before implementation:
 - Reconcile event, organiser, venue, ticket and Flash Drop fields against the live schema and existing API contracts.
 - Document any shared database-contract changes and coordinate them with the mobile app specification before implementation.
-- Treat the open product decisions in Section 15 as unresolved; do not silently invent product behaviour.
+- Treat the finalised decisions in Section 15 as product requirements; verify all contract dependencies before implementation.
 - Keep this version history updated whenever the requirements change. Increment the major version for incompatible product/contract changes, the minor version for backward-compatible feature additions, and the patch version for clarifications or corrections that do not change behaviour.
