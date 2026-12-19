@@ -1,6 +1,6 @@
 ---
 title: "FOMO — Create Event: Complete UX Design & Functional Requirements"
-version: "1.3.0"
+version: "1.4.0"
 status: "Product specification"
 platforms:
   - Android
@@ -17,7 +17,7 @@ last_updated: "2026-12-19"
 **Platforms:** Android and iOS  
 **Design direction:** Premium Dark FOMO  
 **Document type:** Full UX/UI product specification  
-**Version:** 1.3.0  
+**Version:** 1.4.0  
 **Status:** Product specification  
 **Last updated:** 19 December 2026
 
@@ -1010,3 +1010,82 @@ Preserved requirements include poster upload/crop/replace and optional approved 
 Controlling field ownership: Screen 1 captures event name, event type, poster and event date/start/end time. Screen 2 captures physical location, confirmed coordinates and timezone. Screen 3 captures category, short description and event details. Screen 4 captures Ticketed or explicit Free Entry admission. Screen 5 optionally creates one event-linked Flash Drop. Screen 6 owns visibility, notification preference, review and publication.
 
 Flash Drop consumer-facing content remains image, title, subtitle, price/free state and optional offer-time window. The offer-time window is when the offer applies, not expiry. No in-app claim, quantity claim counter, reservation, voucher, QR or redemption-code workflow is permitted. The initial wizard attaches at most one drop; additional drops are managed later.
+
+
+## 15. Event Management landing screen and organiser hub (v1.4.0)
+
+Event Management is the organiser's central entry point for creating, monitoring and managing events. It must appear before the six-screen Create Event wizard. Opening Event Management must never automatically start a new event draft or open Screen 1.
+
+### 15.1 Navigation architecture
+
+1. **Event Management** — organiser landing dashboard.
+2. **Create New Event** — opens Screen 1 — Event Basics and then the fixed six-step wizard.
+3. **Manage Existing Events** — Upcoming, Live and Drafts collections within the landing dashboard.
+4. **Event Management Detail** — event-specific information and permitted management actions.
+
+The six wizard steps remain exactly six. The landing dashboard and event detail are outside the wizard and must not be counted as additional creation steps.
+
+### 15.2 Landing screen requirements
+
+- Header title: **My Events**.
+- Subtitle: **Manage your events and promotions.**
+- Show the authenticated organiser/business avatar and identity at the trailing side. A notification indicator is optional and must connect to a real notification source.
+- Show a prominent **Create New Event** card near the top. Its action opens Screen 1 — Event Basics.
+- Below the creation card, show **Manage Existing Events** with three mutually exclusive tabs: **Upcoming**, **Live** and **Drafts**.
+- Render event cards from the signed-in organiser's authorised event data only. The sample titles and dates in illustrative mocks are not production content.
+- Each event card shows portrait poster artwork, event name, venue/place name, event date and an explicit status. Include a clear **Manage** affordance; tapping the card also opens that event's Event Management Detail screen.
+- Upcoming events sort by nearest upcoming event date/time (ascending).
+- Live events must be visually distinct and surfaced in the Live tab based on server-authoritative event status and schedule rules.
+- Drafts sort by last-edited timestamp (most recently edited first) and display a human-readable last-edited value.
+- Each tab has its own empty state and contextual action. Upcoming/Live empty states may offer Create New Event; Drafts empty state may explain that unfinished events appear here.
+- Provide loading, refresh, network-error/retry and permission-denied states. Never substitute hard-coded examples or fake live status for missing data.
+- Drafts are never displayed as published Upcoming or Live events.
+
+### 15.3 Event card actions and status permissions
+
+Selecting an event opens Event Management Detail. The card itself should not expose a crowded row of destructive or secondary actions.
+
+Upcoming event detail may expose, subject to role and backend permission:
+- Edit event.
+- Edit/manage tickets.
+- Manage Flash Drops.
+- View attendee-facing event.
+- Cancel event.
+
+Live event detail may expose, subject to role and backend permission:
+- View live event.
+- Manage tickets within permitted live-event rules.
+- Manage Flash Drops.
+- View activity/analytics when available.
+- Edit only fields that the live event contract permits.
+
+Draft detail may expose:
+- Continue editing (resume the six-step wizard at the saved step).
+- Preview draft, clearly marked as unpublished and organiser-only.
+- Delete draft.
+
+Cancellation and draft deletion are distinct operations. Both require a confirmation step that clearly explains the consequence. Cancellation must use the event cancellation lifecycle; it must not delete the event record. Draft deletion must never affect a published event. All permissions and lifecycle transitions must be enforced server-side.
+
+### 15.4 Data and state rules
+
+- Event status is server-authoritative; do not infer Live solely from the device clock or a locally cached date.
+- Use the event's confirmed venue/place association and venue-local timezone when displaying schedule information.
+- Handle events with missing posters using a neutral branded fallback, not fabricated artwork.
+- Handle private events without exposing private details to unauthorised users.
+- Refresh status and event data on entry/resume and after a management action, using the existing data contract.
+- Use stable event IDs and idempotent actions. Show success only after the server confirms the change.
+- Do not invent fields, APIs, database tables or status enums. Inspect the live event contract and map the UX states to supported values; document any contract gap separately.
+
+### 15.5 Acceptance criteria
+
+- Organiser opens Event Management without entering the creation wizard.
+- Create New Event opens Screen 1 and starts/resumes the appropriate draft according to the existing draft contract.
+- Upcoming, Live and Drafts show only authorised records in the correct collection.
+- Sorting follows the rules above.
+- Cards show real poster, title, venue/place, date and server-confirmed status.
+- Card tap and Manage action open the same event's detail screen.
+- Each tab has its own empty, loading and error states.
+- Drafts cannot appear as published events.
+- Destructive actions require confirmation and use distinct backend operations.
+- Role permissions and status-specific action availability are enforced by the server.
+
