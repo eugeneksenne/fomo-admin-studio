@@ -1,6 +1,6 @@
 ---
 title: "Create Event — Shared UX and Implementation Rules"
-version: "1.3.0"
+version: "1.4.0"
 last_updated: "2026-12-19"
 ---
 
@@ -102,3 +102,19 @@ These are UX and behaviour contracts, not schema authority. Before implementatio
 - Analytics may track step views/completions, validation failures by field key, draft saves/resumes, ticket changes, Flash Drop/template/editor actions, review opens and publish outcomes. Never send free-text descriptions, precise private addresses or sensitive content to analytics.
 - Keep draft state recoverable across navigation, app interruption and retry. Distinguish locally retained unsynced data from server-confirmed drafts.
 - Use a concise validation summary with direct edit links on Review & Publish. A successful event publish and a failed Flash Drop publish must be represented as separate outcomes; retrying the Flash Drop must not duplicate the event.
+
+
+## 13. Event Management organiser hub (v1.4.0)
+
+- Event Management is the organiser landing screen and entry point; it precedes the creation wizard.
+- The landing screen is titled **My Events**, with the subtitle **Manage your events and promotions.**
+- A prominent **Create New Event** card opens Screen 1 — Event Basics.
+- Existing events are grouped under Upcoming, Live and Drafts tabs. Each tab has independent loading, empty and error states.
+- Upcoming sorts by nearest event date/time; Drafts sort by last-edited time. Live status is server-authoritative.
+- Event cards use real organiser-authorised data and show poster/fallback, title, venue/place, date and status. Card tap and Manage open Event Management Detail.
+- Event Management Detail owns event-specific controls. Available actions vary by event lifecycle and organiser permissions.
+- Drafts remain unpublished and resume the wizard at the saved step. Draft preview must be clearly labelled unpublished.
+- Cancel Event and Delete Draft are separate confirmed operations; cancellation must not be implemented as record deletion.
+- The landing screen and detail screen are outside the six-step wizard. The wizard remains exactly six steps.
+- Never hard-code illustrative events, infer Live status only from device time, or claim a server action succeeded before acknowledgement.
+- Reuse the live event, venue, ticket, Flash Drop and permission contracts; UX specifications do not authorise speculative schema/API additions.
