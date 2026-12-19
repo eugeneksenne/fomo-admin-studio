@@ -1,12 +1,12 @@
 ---
 title: "Create Event Screen Specifications"
-version: "1.1.0"
+version: "1.2.0"
 last_updated: "2026-12-19"
 ---
 
 # Create Event — Screen-by-Screen UX Specifications
 
-**Specification set:** v1.1.0  
+**Specification set:** v1.2.0  
 **Parent document:** [Complete Create Event UX & Functional Requirements](../create-event-ux-functional-specification.md)
 
 This folder contains implementation-focused specifications. Each screen document defines layout, controls, interaction states, validation, navigation, persistence and acceptance checks.
@@ -19,6 +19,10 @@ This folder contains implementation-focused specifications. Each screen document
 4. [Tickets & Pricing](04-tickets-pricing.md)
 5. [Flash Drop](05-flash-drop.md)
 6. [Review & Publish](06-review-publish.md)
+
+## Design review and supporting decisions
+
+- [Senior UX/UI design review and screen blueprint](senior-ux-ui-design-review.md)
 
 ## Supporting decisions
 
