@@ -1,6 +1,6 @@
 ---
 title: "Create Event — Screen 5: Flash Drop"
-version: "1.1.0"
+version: "1.3.0"
 last_updated: "2026-12-19"
 ---
 
@@ -140,3 +140,13 @@ For alcohol-related templates/offers:
 - Promotion is tied to the event's physical venue.
 - No claim, QR, voucher, reservation or countdown functionality appears.
 - A linked Flash Drop never becomes public before the parent event is published.
+
+## Reconciled requirements
+
+- Preserve the supplied template categories: Ladies Night, Happy Hour, VIP Table, Beer Special, Cider Special, Free Cocktail, Drink Special, Bottle Special, Food Special, Combo Special, Entry Special, Limited Offer, Birthday Special, Student Special, Weekend Special and Custom Offer.
+- Gallery selection opens a preview/customisation stage before the editor. Templates are editable and centrally managed/versioned.
+- The editor must support artwork replacement; title/subtitle and additional text layers; direct drag positioning; font family/type, style/weight, colour and size; alignment; layer order where supported; undo/redo; confirmed reset; safe-area constraints; accessible nudge alternatives; and save/cancel states.
+- Canonical consumer-facing content is image, title, subtitle, price/free state and optional Offer Time. Offer Time describes when the offer applies (for example 20:00–22:00), not event time, expiry or a countdown.
+- Do not add validity/expiry, claim quantity, redemption conditions, claim counters, reservation, voucher, QR or redemption-code functionality.
+- A maximum of one Flash Drop may be attached in the initial event wizard. Additional promotions are managed later through Event Management.
+- Event-linked Flash Drop inherits the event's confirmed physical venue and cannot be published before its parent event is successfully published.
