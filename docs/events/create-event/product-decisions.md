@@ -1,8 +1,8 @@
 ---
 title: "Create Event — Product Decision Register"
-version: "1.1.0"
+version: "1.3.0"
 last_updated: "2026-12-19"
-status: "Decisions for v1.1.0 baseline"
+status: "Reconciled decisions for v1.3.0"
 ---
 
 # Product Decision Register
@@ -45,3 +45,30 @@ These are not permission to invent schema:
 - Public/private visibility and private-event access enforcement.
 
 Any unsupported contract item must be raised as a separate schema/API decision before implementation. Do not silently implement a UI-only fiction.
+
+## v1.3.0 — Reconciliation of the complete owner brief
+
+The owner-provided full UX brief is accepted as the expanded requirements source. The latest explicitly agreed product decisions in this register remain controlling wherever the brief conflicts.
+
+### Incorporated requirements
+
+- Poster upload supports preview, non-destructive crop, replace/remove, upload progress and retry. Create Poster is shown only when an approved poster-creation tool exists.
+- Authenticated organiser identity is visible for transparency; arbitrary organiser impersonation is prohibited.
+- Event category taxonomy is configurable; category and short description are collected on Screen 3.
+- Ticket configuration retains Early Bird, General Admission, VIP, Table Booking and Custom. Table inventory/capacity is separate from admission inventory. Transfer, access-code, approval and other advanced controls appear only when supported by the existing ticketing contract.
+- Free Entry is a distinct admission mode; do not create a Complimentary zero-price paid ticket as a substitute.
+- Flash Drop templates have preview-before-customisation, editable layouts, centrally managed versions and the supplied initial category list.
+- Draft persistence, restore/resume, accessible interactions, analytics and explicit acceptance checks are required.
+
+### Explicit conflict resolutions
+
+| Brief wording / legacy behaviour | Controlling decision |
+|---|---|
+| Category and short description on Screen 1 | Screen 3 owns category and short description. |
+| Date and time on Screen 2 | Screen 1 owns event date, start and end time; Screen 2 resolves physical location/timezone. |
+| Arbitrary organiser profile selection | Show authenticated authorised identity; no arbitrary profile impersonation. |
+| Complimentary ticket category | Explicit Free Entry admission mode with its own supported configuration. |
+| Flash Drop validity/expiry | No consumer-facing expiry field or countdown; optional Offer Time means the hours when the offer applies. |
+| Flash Drop quantity/redemption conditions | No claim inventory, in-app claim, reservation, voucher, QR or redemption-code workflow. |
+| Separate Create New and Create from Scratch blank editors | One clear blank-editor route; avoid duplicate actions with identical behaviour. |
+| Multiple drops during initial wizard | At most one attached Flash Drop during initial event creation; additional drops via Event Management. |
