@@ -1,6 +1,6 @@
 ---
 title: "FOMO — Create Event: Complete UX Design & Functional Requirements"
-version: "1.2.0"
+version: "1.3.0"
 status: "Product specification"
 platforms:
   - Android
@@ -17,7 +17,7 @@ last_updated: "2026-12-19"
 **Platforms:** Android and iOS  
 **Design direction:** Premium Dark FOMO  
 **Document type:** Full UX/UI product specification  
-**Version:** 1.2.0  
+**Version:** 1.3.0  
 **Status:** Product specification  
 **Last updated:** 19 December 2026
 
@@ -25,7 +25,7 @@ last_updated: "2026-12-19"
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0.0 | 2026-12-19 | Initial consolidated six-screen Create Event specification. |\n| 1.1.0 | 2026-12-19 | Finalised product decisions and added six screen-level implementation specifications, role gating, Event Basics date/time capture, physical Public Event location rules, Free Entry, and Flash Drop editor/venue-visit behaviour. |\n| 1.2.0 | 2026-12-19 | Added senior UX/UI design review, screen-by-screen visual hierarchy, component placement, interaction states, responsive behaviour, editor interaction blueprint and legacy-conflict corrections. |
+| 1.0.0 | 2026-12-19 | Initial consolidated six-screen Create Event specification. |\n| 1.1.0 | 2026-12-19 | Finalised product decisions and added six screen-level implementation specifications, role gating, Event Basics date/time capture, physical Public Event location rules, Free Entry, and Flash Drop editor/venue-visit behaviour. |\n| 1.2.0 | 2026-12-19 | Added senior UX/UI design review, screen-by-screen visual hierarchy, component placement, interaction states, responsive behaviour, editor interaction blueprint and legacy-conflict corrections. |\n| 1.3.0 | 2026-12-19 | Reconciled the complete owner brief; incorporated poster, organiser, ticket, template, persistence, accessibility, analytics and acceptance requirements while retaining the latest agreed field ownership and Flash Drop exclusions. |
 
 ## 1. Product overview
 
@@ -1000,3 +1000,13 @@ Before implementation:
 - Treat the finalised decisions in Section 15 as product requirements; verify all contract dependencies before implementation.
 - Keep this version history updated whenever the requirements change. Increment the major version for incompatible product/contract changes, the minor version for backward-compatible feature additions, and the patch version for clarifications or corrections that do not change behaviour.
 \n\n## 17. Senior UX/UI design authority (v1.2.0)\n\nThe [Senior UX/UI Design Review and Screen Blueprint](create-event/senior-ux-ui-design-review.md) is the required visual and interaction handoff for the six-screen experience. It defines layout order, hierarchy, component treatment, responsive behaviour, Flash Drop editor controls, error/loading/empty states and design-ready handoff requirements.\n\n### 17.1 Canonical six-step labels and field ownership\n\n| Step | Canonical screen | Field ownership |\n|---|---|---|\n| 1 | Event Basics | Event name, Venue/Public type, poster, event date, start time and end time. |\n| 2 | Location | Venue/place selection or entry, address, map pin confirmation and timezone. |\n| 3 | Event Details | Category, short description, age restriction, dress code, music genres, full description, amenities and additional information. |\n| 4 | Tickets & Pricing | Ticketed or explicit Free Entry mode, ticket categories, pricing and capacity. |\n| 5 | Flash Drop | Optional venue promotion and its editor/template sub-flow. |\n| 6 | Review & Publish | Accurate summary, edit shortcuts, visibility, eligible notification preference and publishing. |\n\nThese labels and field ownership supersede older references in this document to Screen 1 as Event Identity and Screen 2 as Date & Location. Event date/time is not collected on Screen 2. Category and short description are not collected on Screen 1.\n\n### 17.2 Flash Drop content and editor boundary\n\nThe organiser-facing Flash Drop content is image/artwork, title, subtitle, price or explicit Free state, and optional offer-time window. Offer Time means the time range when the offer applies (for example 20:00–22:00); it is not event time, expiry or a countdown. The editor supports adding and selecting text layers, direct drag positioning, approved font family/type and style, colour, size, alignment, layer order where supported, undo/redo and confirmed reset. Provide accessible position-adjustment alternatives to dragging.\n\nDo not reintroduce expiry date, quantity claim, redemption conditions, in-app claim, reservation, voucher, QR or redemption-code flows through older text in Sections 7 or 9. Flash Drops remain physical venue-visit promotions.\n\n### 17.3 Admission and interaction boundaries\n\nScreen 4 begins with Ticketed or explicit Free Entry. Do not add a separate RSVP/reservation workflow. Complimentary/Free Entry is a first-class admission configuration, not a zero-price workaround.\n\nThe Flash Drop editor is a sub-flow within Screen 5 and does not add a seventh top-level wizard step. The wizard attaches at most one Flash Drop.\n\n### 17.4 Conflict precedence\n\nFor visual hierarchy, screen composition, component placement, editor interaction, responsive behaviour and visual states, follow the v1.2.0 Senior UX/UI Design Review. For product behaviour and acceptance requirements, follow the latest screen-level specifications and Product Decision Register. Where legacy prose elsewhere in this v1.1-origin master document conflicts with those authoritative documents, do not implement both; use the canonical rules above and raise any unresolved backend contract issue before implementation.\n
+
+## 15. v1.3.0 reconciliation and authority
+
+The complete owner-provided Create Event brief is accepted as an expanded requirements source. Its useful requirements are incorporated into this master document and the screen-level contracts. Where it conflicts with later explicit product decisions, the later decision controls.
+
+Preserved requirements include poster upload/crop/replace and optional approved poster creation; authenticated organiser identity; configurable category taxonomy; richer ticket categories and conditional advanced ticket settings; template preview and centrally managed templates; detailed review/edit shortcuts; draft recovery; accessibility; analytics; and testable acceptance criteria.
+
+Controlling field ownership: Screen 1 captures event name, event type, poster and event date/start/end time. Screen 2 captures physical location, confirmed coordinates and timezone. Screen 3 captures category, short description and event details. Screen 4 captures Ticketed or explicit Free Entry admission. Screen 5 optionally creates one event-linked Flash Drop. Screen 6 owns visibility, notification preference, review and publication.
+
+Flash Drop consumer-facing content remains image, title, subtitle, price/free state and optional offer-time window. The offer-time window is when the offer applies, not expiry. No in-app claim, quantity claim counter, reservation, voucher, QR or redemption-code workflow is permitted. The initial wizard attaches at most one drop; additional drops are managed later.
