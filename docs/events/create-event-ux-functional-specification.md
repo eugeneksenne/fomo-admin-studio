@@ -1,6 +1,6 @@
 ---
 title: "FOMO — Create Event: Complete UX Design & Functional Requirements"
-version: "1.0.0"
+version: "1.1.0"
 status: "Product specification"
 platforms:
   - Android
@@ -17,7 +17,7 @@ last_updated: "2026-12-19"
 **Platforms:** Android and iOS  
 **Design direction:** Premium Dark FOMO  
 **Document type:** Full UX/UI product specification  
-**Version:** 1.0.0  
+**Version:** 1.1.0  
 **Status:** Product specification  
 **Last updated:** 19 December 2026
 
@@ -25,7 +25,7 @@ last_updated: "2026-12-19"
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0.0 | 2026-12-19 | Initial consolidated six-screen Create Event specification, including the dedicated optional Flash Drop screen, ticket configuration, review/publishing, persistence, accessibility, analytics and acceptance criteria. |
+| 1.0.0 | 2026-12-19 | Initial consolidated six-screen Create Event specification. |\n| 1.1.0 | 2026-12-19 | Finalised product decisions and added six screen-level implementation specifications, role gating, Event Basics date/time capture, physical Public Event location rules, Free Entry, and Flash Drop editor/venue-visit behaviour. |
 
 ## 1. Product overview
 
@@ -136,9 +136,9 @@ All screens must respect:
 
 Primary actions must remain accessible without being obscured by system navigation.
 
-## 3. Screen 1 — Event Identity
+## 3. Screen 1 — Event Basics
 
-**Purpose:** Establish the identity of the event and connect it to an organiser and venue.
+**Purpose:** Capture event identity, event type, poster and schedule. Venue/location selection is handled on Screen 2.
 
 ### 3.1 Header
 - Back arrow.
@@ -146,7 +146,7 @@ Primary actions must remain accessible without being obscured by system navigati
 - Save Draft.
 - Progress: Step 1 of 6.
 
-### 3.2 Event poster
+### 3.2 Event name\n\nLabel: Event Name. Placeholder: "Enter event name..."\n\nRequired, non-empty after trimming, with a backend-aligned maximum character limit and inline validation.\n\n### 3.3 Event type\n\nRequired single selection: **Venue Event** or **Public Event**. Venue Owners may create Venue Events only. Event Organisers may create Venue Events or Public Events. Enforce permissions in the UI and on the server.\n\n### 3.4 Event poster
 
 Display a large portrait poster upload area.
 
@@ -163,7 +163,7 @@ Requirements:
 - Preserve original uploaded image.
 - Show upload progress and errors.
 
-### 3.3 Event name
+### 3.5 Event name
 
 Label: Event Name. Placeholder: "Enter event name..."
 
@@ -173,7 +173,7 @@ Requirements:
 - Maximum character limit.
 - Clear error messages.
 
-### 3.4 Event category
+### 3.6 Event category
 
 Label: Category. Display selectable category cards or chips.
 
@@ -189,7 +189,7 @@ Requirements:
 - Clear selected state.
 - Expandable category list.
 
-### 3.5 Short description
+### 3.7 Short description
 
 Label: Short Description. Placeholder: "Tell people what to expect..."
 
@@ -199,7 +199,7 @@ Requirements:
 - Used in event previews and discovery cards.
 - Recommended required before publishing.
 
-### 3.6 Event organiser
+### 3.8 Event organiser
 
 Display a selectable organiser card containing:
 - Profile or business avatar.
@@ -209,7 +209,7 @@ Display a selectable organiser card containing:
 
 Allow the organiser to choose between authorised personal and business profiles.
 
-### 3.7 Venue
+### 3.9 Event date and time\n\nRequired fields: Event Date, Start Time and End Time. Support overnight and multi-day events and explicitly display the end date when it differs from the start date. The event timezone is confirmed on Screen 2 from the physical location; do not silently use the device timezone.\n\n### 3.10 Venue
 
 Display a selectable venue card containing:
 - Venue image.
@@ -219,11 +219,11 @@ Display a selectable venue card containing:
 
 Venue selection must use FOMO's existing venue database.
 
-### 3.8 Primary action
+### 3.11 Primary action
 
 **Continue** navigates to Screen 2 — Date & Location.
 
-### 3.9 Validation
+### 3.12 Validation
 
 Required:
 - Event name.
@@ -233,9 +233,9 @@ Required:
 
 Preserve entered information when validation fails.
 
-## 4. Screen 2 — Date & Location
+## 4. Screen 2 — Location
 
-**Purpose:** Establish when and where the event takes place.
+**Purpose:** Confirm the physical event venue/place, address, coordinates and timezone. Date and time are captured on Screen 1.
 
 ### 4.1 Header
 - Back arrow.
@@ -855,7 +855,7 @@ Examples:
 - VIP Table Special.
 - Free Cocktail Promotion.
 
-The creation wizard may initially attach one Flash Drop, with additional promotions managed through event management.
+The creation wizard attaches at most one Flash Drop. Additional promotions may be managed through Event Management.
 
 ### 9.3 Flash Drop statuses
 
@@ -1070,7 +1070,7 @@ The six screens provide a structured and intuitive journey:
 
 The Flash Drop system is an important promotional capability within FOMO. It must be independently configurable, visually distinct from ordinary event information and flexible enough to support different venue promotions.
 
-**Final architectural requirement: Flash Drop is an optional dedicated fifth screen. Review & Publish is always the sixth and final screen.**
+**Final architectural requirement: Flash Drop is an optional dedicated fifth screen. Review & Publish is always the sixth and final screen.**\n\nScreen-level interaction, state, validation, role permissions and acceptance details are authoritative in the version-matched documents under `create-event/`.
 
 ---
 
