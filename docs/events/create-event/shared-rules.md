@@ -1,6 +1,6 @@
 ---
 title: "Create Event — Shared UX and Implementation Rules"
-version: "1.1.0"
+version: "1.2.0"
 last_updated: "2026-12-19"
 ---
 
@@ -84,3 +84,4 @@ Track step views/completions, validation failures by field key, draft saves/resu
 ## 10. Technical boundary
 
 These are UX and behaviour contracts, not schema authority. Before implementation inspect the actual repository, live Supabase schema, RLS, existing event/venue/ticket/Flash Drop APIs, media pipeline and mobile navigation. Reuse existing canonical entities and contracts. Any required contract change must be separately documented and reviewed before migration.
+\n\n## 11. Screen-level design authority (v1.2.0)\n\n- Follow [Senior UX/UI Design Review](senior-ux-ui-design-review.md) for layout, hierarchy, component placement, responsive behaviour and visual states.\n- Screen 1 is Event Basics; Screen 2 is Location. Event date/time is captured on Screen 1; category and descriptions are captured on Screen 3.\n- Use compact Step X of 6 progress, not six competing full-width labels on small phones.\n- Flash Drop editor is a sub-flow inside Screen 5, never a seventh top-level step.\n- The design review resolves legacy layout contradictions in older prose; product decisions and screen-level functional contracts remain binding.\n
