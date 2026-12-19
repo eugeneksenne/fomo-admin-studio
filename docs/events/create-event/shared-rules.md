@@ -1,6 +1,6 @@
 ---
 title: "Create Event — Shared UX and Implementation Rules"
-version: "1.2.0"
+version: "1.3.0"
 last_updated: "2026-12-19"
 ---
 
@@ -84,4 +84,21 @@ Track step views/completions, validation failures by field key, draft saves/resu
 ## 10. Technical boundary
 
 These are UX and behaviour contracts, not schema authority. Before implementation inspect the actual repository, live Supabase schema, RLS, existing event/venue/ticket/Flash Drop APIs, media pipeline and mobile navigation. Reuse existing canonical entities and contracts. Any required contract change must be separately documented and reviewed before migration.
-\n\n## 11. Screen-level design authority (v1.2.0)\n\n- Follow [Senior UX/UI Design Review](senior-ux-ui-design-review.md) for layout, hierarchy, component placement, responsive behaviour and visual states.\n- Screen 1 is Event Basics; Screen 2 is Location. Event date/time is captured on Screen 1; category and descriptions are captured on Screen 3.\n- Use compact Step X of 6 progress, not six competing full-width labels on small phones.\n- Flash Drop editor is a sub-flow inside Screen 5, never a seventh top-level step.\n- The design review resolves legacy layout contradictions in older prose; product decisions and screen-level functional contracts remain binding.\n
+\n\n## 11. Screen-level design authority (v1.2.0)
+
+- Follow [Senior UX/UI Design Review](senior-ux-ui-design-review.md) for layout, hierarchy, component placement, responsive behaviour and visual states.
+- Screen 1 is Event Basics; Screen 2 is Location. Event date/time is captured on Screen 1; category and descriptions are captured on Screen 3.
+- Use compact Step X of 6 progress, not six competing full-width labels on small phones.
+- Flash Drop editor is a sub-flow inside Screen 5, never a seventh top-level step.
+- The design review resolves legacy layout contradictions in older prose; product decisions and screen-level functional contracts remain binding.\n
+## 12. Reconciled brief requirements (v1.3.0)
+
+- Preserve poster upload, replacement, removal, non-destructive crop and actual upload/error states. Show Create Poster only when an approved poster-creation capability exists.
+- Show the authenticated organiser identity and account type as context; do not allow arbitrary profile impersonation or an unapproved profile switch.
+- Event category taxonomy is configurable and extensible; category and short description belong to Screen 3.
+- Ticket types include Early Bird, General Admission, VIP, Table Booking and Custom. Complimentary is represented through the explicit Free Entry admission mode, not as a zero-price paid-ticket workaround.
+- Ticket editor may expose quantity/capacity, sales windows, per-customer limits, inclusions, entry conditions and transfer controls only where supported by the existing ticketing contract. Table inventory and seats remain separate from admission inventory.
+- Flash Drop template selection must offer a preview/customisation stage before saving. Templates are centrally managed and versioned.
+- Analytics may track step views/completions, validation failures by field key, draft saves/resumes, ticket changes, Flash Drop/template/editor actions, review opens and publish outcomes. Never send free-text descriptions, precise private addresses or sensitive content to analytics.
+- Keep draft state recoverable across navigation, app interruption and retry. Distinguish locally retained unsynced data from server-confirmed drafts.
+- Use a concise validation summary with direct edit links on Review & Publish. A successful event publish and a failed Flash Drop publish must be represented as separate outcomes; retrying the Flash Drop must not duplicate the event.
