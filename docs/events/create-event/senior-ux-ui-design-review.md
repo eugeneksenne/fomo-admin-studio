@@ -1,6 +1,6 @@
 ---
 title: "Create Event — Senior UX/UI Design Review and Screen Blueprint"
-version: "1.2.0"
+version: "1.3.0"
 last_updated: "2026-12-19"
 status: "Design direction and implementation blueprint"
 ---
@@ -368,3 +368,21 @@ The design/build handoff must include:
 10. A traceability checklist mapping every design element to the relevant screen spec and acceptance criteria.
 
 Do not begin application implementation from static mockups alone. The design must be reconciled with the screen contracts and live backend capabilities first.
+
+
+## 14. v1.3.0 reconciliation additions
+
+The complete owner brief is accepted as an expanded requirements source, subject to the latest product decisions recorded in the Product Decision Register.
+
+Design additions:
+- Poster upload, real preview, non-destructive crop, replace/remove, progress, retry and failure states; expose Create Poster only if an approved tool exists.
+- Read-only authenticated organiser identity context; never design arbitrary profile impersonation.
+- Screen 3 category and short-description controls, with a configurable category taxonomy.
+- Ticket editor variants for Early Bird, General Admission, VIP, Table Booking and Custom, plus a distinct Free Entry mode. Keep advanced settings conditional on live backend support.
+- Template gallery with preview-before-edit, template category filters and centrally managed/versioned content.
+- Flash Drop editor states for artwork loading/failure, selected/unselected text layer, text input/keyboard, font picker, colour picker, size adjustment, undo/redo, reset confirmation, unsaved changes and save failure.
+- Review validation summary with direct edit links and a distinct partial-success state if event publication succeeds but Flash Drop publication fails.
+- Draft recovery, keyboard-safe layouts, screen-reader announcements, scalable text and accessible non-drag movement controls.
+- Analytics coverage as specified in shared-rules.md; never expose sensitive user content in event analytics.
+
+Do not restore superseded field ownership or prohibited Flash Drop redemption/expiry behaviours.
