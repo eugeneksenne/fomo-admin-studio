@@ -303,14 +303,36 @@ Do not backfill legacy event_type or ownership values from guesses. Produce a re
 - Legacy null event_type records preserve current behaviour until classified.
 - Existing six-step wizard UI remains unchanged; existing creation/editing flows pass end-to-end tests.
 
-## 11. Implementation gate
+## 11. Implementation status and remaining gate
 
-**Not yet ready for production migration.**
+**Persistent partnership data model and request/approval RPCs: deployed to live Supabase on 2026-12-20.**
 
-The model is now defined, but before writing the partnership migration:
-- Capture the exact mobile wizard create/edit RPC call sequence.
-- Confirm whether organisation organisers must own events as companies in the first release or may initially act through an individual organiser profile.
-- Keep manager delegation out of the initial release; any later delegation requires a separate product decision.
-- Review all existing venue staff and event approval flows for compatibility.
+Migration: `20261220143000_persistent_venue_partnerships.sql`
+Repository: `eugeneksenne/findlyts_official`
+Regression assertions: `supabase/tests/20261220143000_persistent_venue_partnerships.sql`
 
-Do not deploy a guessed schema or alter the existing six-step wizard to compensate for backend gaps.
+Implemented live:
+- Request, partnership and append-only audit tables with principal, status, foreign-key, uniqueness and history constraints.
+- RLS enabled and direct client table access revoked; clients use scoped RPCs only.
+- Individual organiser requests require approved `event_organiser` role verification.
+- Company requests require an approved company, active membership and explicit `create_events` or `manage_events` permission.
+- Only the verified owner of the exact venue/branch may approve, decline or revoke. Venue staff/managers cannot decide partnership requests in this release.
+- Idempotent request creation, request inbox/mine/detail, decision, withdrawal, partnership listing and revocation RPCs.
+- Approval, decline, withdrawal and revocation audit records and in-app notifications.
+- `creator_inbox` recognises pending venue partnership requests as requiring a response.
+- Internal `creator_can_use_venue_for_event(venue_id, company_id)` helper recognises an active exact-venue partnership without granting venue ownership.
+
+Verified:
+- The migration applied successfully to the live project.
+- The committed read-only regression assertions passed.
+- Protected RPCs have authenticated-only execution grants; internal owner helpers are not executable by client roles.
+- Partnership tables are not directly exposed to authenticated clients.
+
+**Still blocked — this is not completed event creation integration:**
+- Existing `creator_create_event` still needs to call the new venue-use helper for a Venue Event.
+- Draft venue reassignment and publication gates still need the same principal/venue authorization check.
+- The actual Android company workspace context is not yet carried into the event create RPC. Company partnership requests are supported, but company-owned event creation is not thereby enabled.
+- Capture and reconcile the actual Android wizard create/edit RPC payload and the canonical Venue/Public controlled event type before changing event creation logic.
+- End-to-end multi-user tests with real organiser and venue-owner accounts remain outstanding.
+
+Keep manager delegation out of the initial release; any later delegation requires a separate product decision. Do not alter the existing six-step wizard screens, fields, order or behaviour to compensate for backend gaps.
