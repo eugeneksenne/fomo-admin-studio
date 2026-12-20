@@ -51,7 +51,16 @@ Interaction:
 
 The card is visually prominent but must not overwhelm the event list.
 
-### 2.3 Manage Existing Events
+### 2.3 Event Management destinations
+
+Event Management provides these destinations without changing the existing event-creation journey:
+- **My Events** — the existing Upcoming, Live and Drafts event list described below.
+- **Ticket Sales** — opens the universal Ticket Sales overview across events the organiser is authorised to manage. See [Ticket Sales Management](03-ticket-sales-management.md).
+- **Venue Connections** — opens the separate venue-linking and owner-approval workflow when that module is available. A venue connection is not implied by event creation and does not grant venue ownership.
+
+Ticket Sales may show only verified live sales data. If the ticket-order integration is unavailable for an event, show its connection state rather than zero sales.
+
+## 2.4 Manage Existing Events
 
 Section title: **Manage Existing Events**
 
@@ -157,7 +166,8 @@ Use the existing FOMO Premium Dark design system and supplied approved mocks as 
 - Status labels must remain legible and must not rely on colour alone.
 - Portrait poster thumbnail should be large enough to identify the event while keeping card rows compact.
 - Clear spacing between Create New Event and Manage Existing Events.
-- No unnecessary charts, dashboard metrics, filters, search or secondary navigation unless separately approved.
+- Keep My Events focused on event discovery and management. Ticket Sales and Venue Connections are separate destinations, not extra event-card actions.
+- Do not show ticket sales metrics on this landing screen unless a separately approved, verified summary is available.
 - No decorative neon, glowing Live badge or purple outline around every card.
 - On narrow phones, keep event title and status visible without truncation hiding essential information. Allow venue/date to wrap gracefully.
 - On larger screens, constrain content width and avoid stretching poster cards excessively.
