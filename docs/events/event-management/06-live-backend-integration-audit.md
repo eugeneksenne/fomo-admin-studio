@@ -225,7 +225,11 @@ This audit and follow-up remediation inspected live metadata, selected table def
 - Trace payment-provider webhooks and settlement reconciliation end-to-end.
 - Verify the mobile application's actual RPC call sequence or deployed Creator Studio UI.
 
-The live migration and its regression assertions are recorded in the application repository. This remains a targeted integration audit, not a full security certification.
+The live migration and its regression assertions are recorded in the application repository. In addition to static assertions, a controlled authenticated-role test using an existing test profile attempted to change `account_type` and `is_staff`; both updates were rejected with insufficient privilege, and no profile values were changed.
+
+The post-migration Supabase security advisor still reports wider project findings outside this targeted scope, including public `spatial_ref_sys` without RLS, three SECURITY DEFINER venue-intelligence views, 220 anonymous-executable SECURITY DEFINER functions across the project, 195 anonymous-access policy findings and other warnings. The eight event-approval RPCs were separately verified to deny anonymous EXECUTE. These broader findings require a domain-by-domain security review and must not be treated as resolved by this Event Management migration.
+
+This remains a targeted integration audit, not a full security certification.
 
 ## 8. Gate decision
 
