@@ -192,37 +192,20 @@ This is a documentation/source-of-truth conflict. It is not permission to redesi
 
 **Action:** Do not alter the existing wizard UI, fields, order or behaviour during this backend work. Record the current implementation and canonical documents as evidence, and obtain an explicit product decision on which step-count reference is authoritative before any client-side wizard change. Backend work must preserve the existing payload until that decision is made.
 
-### F-11 — Venue/Public event type is not represented consistently
+### F-11 — Event record class is not represented separately in the live event model
 
 **Severity: High — product-rule and publication-gate blocker**
 
-The canonical Event Wizard field matrix defines Event Type as a controlled choice: Venue Event or Public Event. However, the inspected Android `EventDraft.eventType` is a free-text field. The Basics step gives examples such as “Club night”, “Concert” and “Festival”, and the client sends this value as `p_event_type` to `creator_create_event`.
+The canonical [Event Types and Categories specification](../../fomo_specs/discover_screen/07_events/EVENT_TYPES_AND_CATEGORIES_SPEC.md) distinguishes the event **record class** (Venue Event, Public Event or Tour Stop) from category, subcategory, event format, tags and visibility. The live `events` table has no separate `record_class` field.
 
-The live `events.event_type` column exists, but inspected event rows had null values and no separate event-mode field was found. The current client payload therefore conflicts with the canonical Venue/Public type contract.
-
-The backend cannot safely infer the mode from `venue_id`: a Public Event may still have a confirmed physical location. It also cannot treat free-text subtype values as Venue/Public values.
+The inspected Android `EventDraft.eventType` is a free-text descriptive value. The Basics step gives examples such as “Club night”, “Concert” and “Festival”, and the client sends this as `p_event_type` to `creator_create_event`. It is not safe to repurpose this legacy field as record class, nor to infer record class from `venue_id`: a Public Event can still have a confirmed physical location.
 
 **Action:**
-- Reconcile the canonical event-type field with the actual Android wizard payload before enforcing the database constraint.
-- Preserve Venue Event/Public Event as the controlled event-type values required by the canonical field matrix.
-- Map descriptive subtype text to the approved category/subcategory taxonomy or another centrally approved field without losing data.
+- Preserve the current `event_type` payload and its legacy values until a reviewed mapping exists.
+- Define a separate canonical `record_class` contract for Venue Event, Public Event and Tour Stop, including stable database keys, location semantics and Tour Stop parent requirements.
+- Reconcile the field matrix, actual Android wizard payload and canonical taxonomy before changing any client field or server constraint.
 - Keep public/private visibility independent.
-- Do not deploy partnership publication gates until the server can distinguish Venue Event from Public Event authoritatively.
-
-### F-11 — Venue/Public event mode is not represented separately in the live event model
-
-**Severity: High — product-rule and publication-gate blocker**
-
-The inspected Android `EventDraft.eventType` is a free-text descriptive subtype. The event Basics step gives examples such as “Club night”, “Concert” and “Festival”, and the client sends this value as `p_event_type` to `creator_create_event`. The live `events` table has `event_type`, but no separate `event_mode` field was found.
-
-The approved product rule distinguishes **Venue Event** from **Public Event** independently of public/private visibility. The backend cannot safely enforce that rule by overloading descriptive `event_type` or inferring mode from whether `venue_id` is populated: a Public Event may still have a confirmed physical location.
-
-**Action:**
-- Add a separate canonical `event_mode` contract for `venue` / `public`, after reconciling the approved wizard field mapping.
-- Preserve existing `event_type` as descriptive subtype.
-- Carry event_mode through the existing wizard's current payload without redesigning or adding screens unless separately authorised.
-- Enforce event_mode in create/update/publication server-side RPCs and preserve a compatibility path for legacy events.
-- Do not deploy partnership publication gates until this distinction is represented and tested.
+- Enforce record class in create/update/publication RPCs only after the approved field mapping is represented and tested. Do not change wizard screens, fields, order or behaviour as part of this backend work.
 
 ### F-06 — Ticket purchase, issuance and financial sales contract is not deployed end-to-end
 
@@ -426,4 +409,4 @@ This remains a targeted integration audit, not a full security certification.
 
 **Current gate: BLOCKED for the new product integration.**
 
-F-03 and F-04 are remediated. F-05 is remediated for the eight event-approval RPCs. F-02 (paired organiser venue selection in the existing event-create backend), F-06 and F-13 through F-18 (ticket purchase, payment, inventory, refund and sales integrity), F-09 (company workspace/event ownership integration), F-10/F-11 (wizard source and event-type reconciliation) remain blockers. F-01 persistent partnership request/approval is implemented; F-12 direct client order/ticket writes are blocked. F-07 and F-08 still require permission and event-list contract reconciliation. The existing event-creation wizard remains protected and must not be redesigned as part of these fixes.
+F-03 and F-04 are remediated. F-05 is remediated for the eight event-approval RPCs. F-02 (paired organiser venue selection in the existing event-create backend), F-06 and F-13 through F-18 (ticket purchase, payment, inventory, refund and sales integrity), F-09 (company workspace/event ownership integration), F-10/F-11 (wizard source and record-class reconciliation) remain blockers. F-01 persistent partnership request/approval is implemented; F-12 direct client order/ticket writes are blocked. F-07 and F-08 still require permission and event-list contract reconciliation. The existing event-creation wizard remains protected and must not be redesigned as part of these fixes.
