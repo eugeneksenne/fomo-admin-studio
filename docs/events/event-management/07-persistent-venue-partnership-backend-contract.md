@@ -307,9 +307,9 @@ Do not backfill legacy event_type or ownership values from guesses. Produce a re
 
 **Persistent partnership data model and request/approval RPCs: deployed to live Supabase on 2026-12-20.**
 
-Migration: `20261220143000_persistent_venue_partnerships.sql`
+Migration: `20261220131313_persistent_venue_partnerships.sql`
 Repository: `eugeneksenne/findlyts_official`
-Regression assertions: `supabase/tests/20261220143000_persistent_venue_partnerships.sql`
+Regression assertions: `supabase/tests/20261220131313_persistent_venue_partnerships.sql`
 
 Implemented live:
 - Request, partnership and append-only audit tables with principal, status, foreign-key, uniqueness and history constraints.
