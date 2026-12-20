@@ -18,14 +18,14 @@ last_updated: "2026-12-20"
 
 ## 1. Product scope and navigation
 
-Ticket Sales is a first-class destination within the universal Event Management workspace.
+Ticket Sales is a first-class section inside each event's operational workspace. The universal Ticket Sales overview is a secondary aggregate shortcut.
 
 Entry points:
-1. **Universal Event Management → Ticket Sales:** aggregate sales across all events the signed-in organiser is authorised to manage.
-2. **My Events → select event → Manage Tickets:** opens the same module filtered to that event.
-3. **Event Management Detail → Manage Tickets:** opens the same event-specific view.
+1. **Primary route — My Events → select a published/live event → Ticket Sales:** opens sales directly within the selected event's management workspace, already filtered to that event.
+2. **Secondary route — Event Management → Ticket Sales:** aggregate sales across all events the signed-in organiser is authorised to manage. Selecting an event from this aggregate view opens that event's same operational workspace.
+3. **Direct shortcut — Event card / event overview → Manage Tickets:** opens the same event-scoped Ticket Sales section without requiring the organiser to search for the event again.
 
-The global and event-specific views must use one shared ticket-sales experience and one consistent set of definitions. Changing the selected event must never broaden access.
+The aggregate and event-specific views must use one shared ticket-sales experience, one set of metric definitions and the same permission checks. Event-specific sales are the primary workflow. Changing the selected event must never broaden access. The organiser should remain in the event context when moving between Overview, Ticket Sales, Attendees, Reports and Event Details.
 
 The module is separate from:
 - Event creation and editing.
@@ -34,7 +34,7 @@ The module is separate from:
 - Admin Studio ticketing oversight.
 - Door scanning/check-in, unless a separately verified scanner contract is integrated.
 
-## 2. Universal Ticket Sales overview
+## 2. Universal Ticket Sales overview (secondary aggregate route)
 
 ### 2.1 Header and scope
 
@@ -91,7 +91,7 @@ The organiser can inspect a time-bounded sales activity list with:
 
 Do not expose payment-card data, provider secrets, full payment credentials or unnecessary buyer personal data.
 
-## 3. Event-specific Ticket Sales
+## 3. Event-specific Ticket Sales (primary route)
 
 The event-specific screen is scoped to one stable event ID and revalidates access on entry and every protected operation.
 
@@ -245,18 +245,19 @@ If a required contract is absent, finish the UX and document the exact missing c
 
 ## 10. Acceptance criteria
 
-1. Ticket Sales is reachable from the universal Event Management workspace.
-2. Each event's Manage Tickets action opens the same module scoped to that event.
-3. Global totals include only events the organiser is authorised to manage.
-4. Event-specific views never leak another event's sales or orders.
-5. Every displayed metric has a documented authoritative source and precise definition.
-6. Missing ticket/order integration is never displayed as zero sales.
-7. Paid/confirmed, pending, failed, cancelled, refunded and partially refunded states are not conflated.
-8. Ticket category breakdown uses existing category records and does not modify event creation.
-9. External provider handoffs are never represented as FOMO orders or confirmed sales.
-10. Buyer and payment data follow least-privilege and data-minimisation rules.
-11. Refund, cancellation, resend and export actions appear only when their real backend contracts and permissions exist.
-12. No success is shown before authoritative server confirmation.
-13. Loading, empty, stale, unavailable, permission and error states are distinct.
-14. No event-creation wizard screens, fields, order or behavior are changed by this module.
-15. Production connection is blocked until the backend/security integration gate is complete.
+1. Ticket Sales is directly accessible from the selected published/live event's operational workspace and is the primary sales-management route.
+2. The event card/event overview Manage Tickets action opens the same module scoped to that event without requiring a second event search.
+3. The universal Ticket Sales overview remains available as a secondary aggregate route.
+4. Global totals include only events the organiser is authorised to manage.
+5. Event-specific views never leak another event's sales or orders.
+6. Every displayed metric has a documented authoritative source and precise definition.
+7. Missing ticket/order integration is never displayed as zero sales.
+8. Paid/confirmed, pending, failed, cancelled, refunded and partially refunded states are not conflated.
+9. Ticket category breakdown uses existing category records and does not modify event creation.
+10. External provider handoffs are never represented as FOMO orders or confirmed sales.
+11. Buyer and payment data follow least-privilege and data-minimisation rules.
+12. Refund, cancellation, resend and export actions appear only when their real backend contracts and permissions exist.
+13. No success is shown before authoritative server confirmation.
+14. Loading, empty, stale, unavailable, permission and error states are distinct.
+15. No event-creation wizard screens, fields, order or behavior are changed by this module.
+16. Production connection is blocked until the backend/security integration gate is complete.
