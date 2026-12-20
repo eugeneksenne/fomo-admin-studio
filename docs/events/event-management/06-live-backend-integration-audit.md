@@ -175,15 +175,36 @@ As a result, selecting a company workspace does not currently establish company 
 - Keep financial, refund, ticket and analytics access limited to the corresponding company permissions.
 - Never infer the active company from whichever membership happens to be returned first.
 
-### F-10 — Wizard step-count specification/client discrepancy
+### F-10 — Wizard step-count source-of-truth conflict
 
-**Severity: Medium — protected UX contract reconciliation**
+**Severity: Medium — traceability blocker; protected UI remains unchanged**
 
-The current Android `CreatorStudioViewModel` declares `WIZARD_STEPS = 9` and describes a nine-stage wizard, while the approved Event Management workstream explicitly protects the already-built six-step Create Event specification.
+The source set currently disagrees:
+- The Admin Studio workstream and the user's explicit no-touch instruction refer to an already-built six-step creation flow.
+- The Android implementation declares `WIZARD_STEPS = 9` and renders nine step titles.
+- The canonical Event Management Master and Creation/Editing specs describe a universal nine-step wizard.
+- The canonical field matrix calls its sequence seven screens in its introduction and acceptance criteria, while its body enumerates seven numbered screens.
 
-This audit does not change the wizard. The discrepancy must be reconciled against the canonical product specification and the current shipped UI before any client integration work. A backend partnership change must not silently add, remove, reorder or redesign wizard screens.
+This is a documentation/source-of-truth conflict. It is not permission to redesign or change the wizard.
 
-**Action:** Record the actual shipped screen sequence and map its existing `EventDraft` fields and RPC payloads to the canonical six-step specification. Resolve documentation/count drift without changing the user's approved flow unless separately authorised.
+**Action:** Do not alter the existing wizard UI, fields, order or behaviour during this backend work. Record the current implementation and canonical documents as evidence, and obtain an explicit product decision on which step-count reference is authoritative before any client-side wizard change. Backend work must preserve the existing payload until that decision is made.
+
+### F-11 — Venue/Public event type is not represented consistently
+
+**Severity: High — product-rule and publication-gate blocker**
+
+The canonical Event Wizard field matrix defines Event Type as a controlled choice: Venue Event or Public Event. However, the inspected Android `EventDraft.eventType` is a free-text field. The Basics step gives examples such as “Club night”, “Concert” and “Festival”, and the client sends this value as `p_event_type` to `creator_create_event`.
+
+The live `events.event_type` column exists, but inspected event rows had null values and no separate event-mode field was found. The current client payload therefore conflicts with the canonical Venue/Public type contract.
+
+The backend cannot safely infer the mode from `venue_id`: a Public Event may still have a confirmed physical location. It also cannot treat free-text subtype values as Venue/Public values.
+
+**Action:**
+- Reconcile the canonical event-type field with the actual Android wizard payload before enforcing the database constraint.
+- Preserve Venue Event/Public Event as the controlled event-type values required by the canonical field matrix.
+- Map descriptive subtype text to the approved category/subcategory taxonomy or another centrally approved field without losing data.
+- Keep public/private visibility independent.
+- Do not deploy partnership publication gates until the server can distinguish Venue Event from Public Event authoritatively.
 
 ### F-11 — Venue/Public event mode is not represented separately in the live event model
 
@@ -286,4 +307,4 @@ This remains a targeted integration audit, not a full security certification.
 
 **Current gate: BLOCKED for the new product integration.**
 
-F-03 and F-04 are remediated. F-05 is remediated for the eight event-approval RPCs. F-01 (persistent organiser-to-venue relationship), F-02 (paired organiser venue selection in the existing event-create backend), F-06 (authoritative ticket/payment accounting) and F-09 (company workspace/event ownership integration) remain blockers. F-07 and F-08 also require permission and event-list contract reconciliation. F-10 must be reconciled before any client-side wizard integration, and F-11 requires a separate Venue/Public event-mode field, without changing the protected wizard UI. The existing event-creation wizard remains protected and must not be redesigned as part of these fixes.
+F-03 and F-04 are remediated. F-05 is remediated for the eight event-approval RPCs. F-01 (persistent organiser-to-venue relationship), F-02 (paired organiser venue selection in the existing event-create backend), F-06 (authoritative ticket/payment accounting) and F-09 (company workspace/event ownership integration) remain blockers. F-07 and F-08 also require permission and event-list contract reconciliation. F-10 requires an explicit step-count/source-of-truth decision before any client-side wizard change, and F-11 requires the controlled Venue/Public event-type payload to be reconciled before publication-gate integration. The existing event-creation wizard remains protected and must not be redesigned as part of these fixes.
