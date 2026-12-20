@@ -12,7 +12,7 @@ audit_date: "2026-12-20"
 
 ## 1. Executive result
 
-**Gate: BLOCKED for new product integration. The first targeted security remediation has been applied and regression assertions pass, but persistent venue partnership, venue-use authorization and authoritative ticket/payment contracts remain unresolved.**
+**Gate: PARTIALLY UNBLOCKED. Profile/order security remediations and the persistent venue partnership request/approval backend have been applied and regression assertions pass. Event creation/publication integration and authoritative ticket/payment contracts remain blocked.**
 
 The initial inspection was read-only. A subsequent targeted production security migration was applied on 2026-12-20 and recorded in the application repository at `supabase/migrations/20261220125013_event_management_profile_and_approval_security.sql`. It changed profile trigger/policy/privilege configuration and event-approval RPC grants/search paths; it did not alter application data or the six-step event wizard.
 
@@ -95,18 +95,21 @@ The current summary also does not itself prove the requested definition of confi
 
 ## 3. Findings requiring action
 
-### F-01 — Persistent venue partnership is missing from the inspected model
+### F-01 — Persistent venue partnership data model and request/approval RPCs
 
-**Severity: High — product/architecture blocker**
+**Status: RESOLVED — live migration applied and read-only regression assertions passed.**
 
-The existing approval request is event-scoped. It does not represent an ongoing organiser-to-venue relationship that can authorise future Venue Events.
+Migration: `20261220131313_persistent_venue_partnerships.sql` in `eugeneksenne/findlyts_official`.
 
-**Action:**
-- Design a persistent relationship with exact venue/branch scope, organiser identity, approver, status, timestamps, audit and revocation.
-- Link approval to a verified active venue owner/manager.
-- Make event creation and publication consult that relationship.
-- Preserve event-specific approval only if product explicitly wants a second event-level consent.
-- No duplicate venue or claim records.
+Implemented:
+- Persistent exact-venue/branch request, active partnership and append-only audit tables.
+- User or verified-company organiser principal, with server-side role/membership/permission checks.
+- Verified canonical venue owner only can approve, decline or revoke. Venue staff/managers cannot decide partnership requests in the initial release.
+- Idempotent create, mine, inbox, detail, decide, withdraw, list and revoke RPCs.
+- Atomic partnership activation, audit events and in-app notifications.
+- RLS enabled, direct client table access revoked, authenticated-only protected RPC grants and internal owner-check helpers.
+
+The existing event-scoped approval flow remains intact for legacy and one-off cases. The new persistent model is not yet connected to event creation or publication; that is tracked separately under F-02.
 
 ### F-02 — Event creation rejects paired non-owner organisers
 
@@ -423,4 +426,4 @@ This remains a targeted integration audit, not a full security certification.
 
 **Current gate: BLOCKED for the new product integration.**
 
-F-03 and F-04 are remediated. F-05 is remediated for the eight event-approval RPCs. F-01 (persistent organiser-to-venue relationship), F-02 (paired organiser venue selection in the existing event-create backend), F-06 and F-13 through F-18 (ticket purchase, payment, inventory, refund and sales integrity); F-12 direct client writes are now blocked and F-09 (company workspace/event ownership integration) remain blockers. F-07 and F-08 also require permission and event-list contract reconciliation. F-10 requires an explicit step-count/source-of-truth decision before any client-side wizard change, and F-11 requires the controlled Venue/Public event-type payload to be reconciled before publication-gate integration. The existing event-creation wizard remains protected and must not be redesigned as part of these fixes.
+F-03 and F-04 are remediated. F-05 is remediated for the eight event-approval RPCs. F-02 (paired organiser venue selection in the existing event-create backend), F-06 and F-13 through F-18 (ticket purchase, payment, inventory, refund and sales integrity), F-09 (company workspace/event ownership integration), F-10/F-11 (wizard source and event-type reconciliation) remain blockers. F-01 persistent partnership request/approval is implemented; F-12 direct client order/ticket writes are blocked. F-07 and F-08 still require permission and event-list contract reconciliation. The existing event-creation wizard remains protected and must not be redesigned as part of these fixes.
