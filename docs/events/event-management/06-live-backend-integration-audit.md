@@ -221,13 +221,35 @@ The approved product rule distinguishes **Venue Event** from **Public Event** in
 - Enforce event_mode in create/update/publication server-side RPCs and preserve a compatibility path for legacy events.
 - Do not deploy partnership publication gates until this distinction is represented and tested.
 
-### F-06 — Ticket summary is not yet a verified financial sales ledger
+### F-06 — Ticket purchase, issuance and financial sales contract is not deployed end-to-end
 
-**Severity: High — reporting blocker**
+**Severity: Critical — ticket-sales launch blocker**
 
-`creator_ticket_summary` counts ticket records; `creator_ticket_orders` returns event orders. The inspected contract does not prove payment capture, settlement, fee, chargeback or refund accounting semantics.
+Live Supabase inspection found:
+- `public.orders`: 0 rows.
+- `public.tickets`: 1 row, not linked to an order.
+- `public.fomo_provider_events`: 1 row.
+- `public.fomo_ledger_entries`: 1 row.
+- `public.fomo_ticket_returns`: 0 rows.
 
-**Action:** Map payment provider/webhook facts, order transitions, ticket issuance and refunds to authoritative tables/functions. Define a single tested metric contract before displaying revenue or paid-ticket totals. Keep unsupported metrics unavailable, not zero.
+There is no live order history from which to validate paid sales totals.
+
+The Android checkout source calls `fomo_ticket_purchase_quote` and `fomo_create_ticket_order`, but neither function exists in the live database. The corresponding repository migrations `20261029140000_fomo_ticket_purchase_issuance.sql` and `20261029160000_fomo_ticket_scan_and_inventory_hold.sql` are present in GitHub but absent from the live Supabase migration history.
+
+The live `fomo_payments_apply_provider_event` function records provider events and credits the organiser ledger, but the deployed version does not mark the order paid or issue tickets. The later repository migration that adds that behaviour is not deployed.
+
+The current `creator_ticket_summary` counts ticket records, while `creator_ticket_orders` returns order rows without the Android `TicketOrder` model mapping payment status. It is not yet a trustworthy sales dashboard.
+
+**Action:**
+- Reconcile and deploy the ticket purchase/order/hold/issuance pipeline only after reviewing and correcting the missing migrations.
+- Make order creation server-priced, idempotent and buyer-bound.
+- Mark an order paid and issue tickets only after verified provider success.
+- Validate provider amount and currency against the exact order before ledger credit and ticket issuance.
+- Filter or explicitly label pending/failed/paid/refunded orders in the organiser workspace.
+- Calculate captured sales from the immutable organiser ledger entries, not client-provided order amounts or ticket counts alone.
+- Keep net revenue/refunds unavailable until actual refund/chargeback accounting is connected.
+- Add authenticated buyer order-read access without granting buyer order-write access.
+- Do not display sales as zero merely because the purchase pipeline is not deployed; show unavailable/not connected.
 
 ### F-07 — Broad event-owner capabilities need explicit product review
 
@@ -244,6 +266,85 @@ The approved product rule distinguishes **Venue Event** from **Public Event** in
 `creator_my_events()` is the existing organiser event-list entry point and returns up to 200 authorised events. It orders by start time descending. The management landing specification requires distinct Upcoming, Live and Drafts collections, server-authoritative lifecycle state, and a Draft list ordered by last edit.
 
 **Action:** Confirm whether the client can safely filter the returned records or whether the query contract needs status-aware pagination/filtering. Ensure the 200-row cap cannot silently hide events and Draft ordering uses a reliable updated/edited timestamp. Do not infer Live from device time.
+
+### F-12 — Authenticated clients can directly create and mutate orders
+
+**Severity: Critical — payment integrity vulnerability**
+
+Live metadata confirms:
+- `orders_own` is an `ALL` policy for authenticated users with `creator_id = auth.uid()`.
+- The authenticated database role has INSERT, UPDATE and DELETE privileges on `public.orders`.
+- The live `orders` table therefore allows a user to directly create or alter order rows under their own creator ID, bypassing the server-priced checkout RPC that the Android source explicitly intends to use.
+- The intended server-side order-creation RPC is currently missing from production.
+
+The Android ticket purchase source explicitly states that client-side order insertion would allow a one-line price-tampering exploit and uses an RPC instead. The live database policy contradicts that security contract.
+
+**Action:**
+- Remove the broad `orders_own` ALL policy.
+- Revoke direct INSERT/UPDATE/DELETE on `orders` from PUBLIC, anon and authenticated.
+- Keep narrowly scoped SELECT policies for the organiser and the buyer (after `buyer_id` exists).
+- Keep all order writes behind the trusted purchase, payment, refund/return and maintenance RPCs.
+- Revoke direct ticket INSERT/UPDATE/DELETE from client roles as defence in depth; ticket issuance, transfer and scanning remain server-side operations.
+- Add tests proving a buyer or organiser cannot forge amount, status, creator, buyer, quantity or refund fields through REST.
+
+### F-13 — Organiser refund action does not move money
+
+**Severity: Critical — false financial-success state**
+
+The Android ViewModel documents `refundOrder()` as “No money moves in-app — this records the refund.” The live `creator_refund_order` RPC changes order status to `REFUNDED`, sets `refund_status='refunded'`, voids ticket credentials and restores inventory. It does not call Paystack's refund API and does not credit the buyer's wallet.
+
+The deployed `fomo-payments` Edge Function has no refund action. Therefore the current organiser UI can report “Refunded” while the buyer has not received a provider refund or wallet credit.
+
+**Action:**
+- Do not expose this operation as a successful financial refund.
+- Until a real provider refund or explicitly approved wallet-credit contract is implemented, disable the organiser refund action or relabel the operation as a non-financial ticket/order void with an accurate confirmation.
+- Keep order/ticket cancellation, provider refund, buyer wallet credit and organiser ledger reversal as distinct auditable outcomes.
+- Never set `refund_status='refunded'` until the chosen refund destination confirms the money movement.
+
+### F-14 — Provider payment amount and currency are not matched to the order
+
+**Severity: Critical — payment verification gap**
+
+The live `fomo_payments_apply_provider_event` RPC receives Paystack amount, currency and status in `p_payload`, but the deployed function ignores those values when crediting the organiser ledger. It derives the credited amount from `orders.amount` and treats `charge.success` as sufficient.
+
+**Action:**
+- Lock the referenced order.
+- Verify the provider reference maps to that exact order.
+- Compare provider amount (integer cents) and currency against the expected order amount/currency.
+- Require a successful provider status and a pending, eligible order state.
+- Only then credit the ledger, mark the order paid and issue tickets in one transaction.
+- Record mismatches for reconciliation without issuing tickets or crediting earnings.
+
+### F-15 — Ticket purchase quote/order functions do not enforce event availability
+
+**Severity: High — purchase eligibility gap in unapplied migrations**
+
+The repository's proposed purchase quote and order functions select an active ticket tier and check its sale window/inventory, but do not enforce the event's lifecycle and visibility before allowing checkout. Because these functions are SECURITY DEFINER, table RLS visibility alone is not a sufficient guard.
+
+**Action:** Require the event to be in an explicitly purchasable lifecycle and visibility state before returning `canBuy=true` or creating an order. Preserve an explicit invitation/entitlement route if private or invite-only sales are a supported product requirement; do not make them public by bypassing RLS.
+
+### F-16 — Inventory hold expiry is not scheduled, and holds are counted as sold
+
+**Severity: High — inventory and reporting accuracy gap**
+
+The unapplied inventory-hold migration creates `fomo_release_stale_orders(integer)` and grants it to service_role, but the live `cron.job` list contains no stale-ticket-order release job and the function is absent from the live database.
+
+That migration also increments `event_ticket_tiers.quantity_sold` when it creates a pending payment hold. The Android Creator Studio UI displays `quantitySold` as “Sold”, so pending unpaid reservations would be reported as completed sales.
+
+**Action:**
+- Use separate sold and reserved counters, or provide a server-computed split that the UI labels accurately.
+- Reserve inventory atomically under a tier row lock.
+- Release expired pending holds on a reliable scheduled job.
+- Convert a reservation to sold only after verified payment and ticket issuance.
+- Ensure a failed payment, expired hold or replay cannot oversell or double-release inventory.
+
+### F-17 — Organiser order rows omit payment status in the Android model
+
+**Severity: High — misleading sales display**
+
+The server-side `creator_ticket_orders` returns all orders, but the Android `TicketOrder` model maps buyer, amount, quantity, promo code and refund status without mapping `orders.status`. The order row UI therefore cannot distinguish pending, failed, paid, cancelled and refunded payment states.
+
+**Action:** Add authoritative order status and payment timestamp/reference fields to the event-scoped order contract and Android model. Clearly distinguish pending checkout from paid sales. Do not include pending orders in paid-order or revenue totals.
 
 ## 4. Permission and data boundaries verified
 
@@ -307,4 +408,4 @@ This remains a targeted integration audit, not a full security certification.
 
 **Current gate: BLOCKED for the new product integration.**
 
-F-03 and F-04 are remediated. F-05 is remediated for the eight event-approval RPCs. F-01 (persistent organiser-to-venue relationship), F-02 (paired organiser venue selection in the existing event-create backend), F-06 (authoritative ticket/payment accounting) and F-09 (company workspace/event ownership integration) remain blockers. F-07 and F-08 also require permission and event-list contract reconciliation. F-10 requires an explicit step-count/source-of-truth decision before any client-side wizard change, and F-11 requires the controlled Venue/Public event-type payload to be reconciled before publication-gate integration. The existing event-creation wizard remains protected and must not be redesigned as part of these fixes.
+F-03 and F-04 are remediated. F-05 is remediated for the eight event-approval RPCs. F-01 (persistent organiser-to-venue relationship), F-02 (paired organiser venue selection in the existing event-create backend), F-06 and F-12 through F-17 (ticket purchase, payment, inventory, refund and sales integrity) and F-09 (company workspace/event ownership integration) remain blockers. F-07 and F-08 also require permission and event-list contract reconciliation. F-10 requires an explicit step-count/source-of-truth decision before any client-side wizard change, and F-11 requires the controlled Venue/Public event-type payload to be reconciled before publication-gate integration. The existing event-creation wizard remains protected and must not be redesigned as part of these fixes.
