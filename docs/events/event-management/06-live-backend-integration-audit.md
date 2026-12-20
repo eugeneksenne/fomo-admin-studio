@@ -1,7 +1,7 @@
 ---
 title: "Event Management Live Backend Integration Audit"
 version: "1.0.0"
-status: "Profile/order security and persistent venue partnership backend deployed; event creation and ticketing integration pending"
+status: "Profile/order security, persistent venue partnerships and official event links deployed; event creation classification/location and ticketing integration pending"
 project: "findlyts"
 project_ref: "mcunpkwlenpcewaovrqu"
 database: "PostgreSQL 17.6"
@@ -343,6 +343,24 @@ As a result, the current backend cannot persist the confirmed Public Event pin r
 - Add compatibility handling for existing events with missing coordinates.
 - Do not enable Public Event publication or venue partnership gates on assumptions about missing location data.
 
+### F-21 — Android official-links payload was ahead of the live event RPC schema
+
+**Status: RESOLVED — additive production migrations applied and schema/grants verified.**
+
+**Severity: Critical — event create/edit RPC contract mismatch**
+
+The Android `SupabaseCreatorStudioSource.createEvent` and `updateEvent` calls send `p_official_links`. Before remediation, the live `creator_create_event` and `creator_update_event` signatures did not accept that named parameter, and `public.events.official_links` did not exist. The repository already contained the intended column and RPC migrations, but neither migration was present in the live migration history.
+
+A PostgREST RPC call with a named argument absent from the exposed function signature cannot be resolved. Therefore the Android create/edit payload and live database contract were inconsistent.
+
+**Remediation applied on 2026-12-20:**
+- Added `public.events.official_links jsonb not null default '{}'::jsonb`.
+- Deployed `validate_event_official_links(jsonb)` with HTTPS-only URL and platform-host validation.
+- Updated `creator_create_event` and `creator_update_event` to accept and persist the Android `p_official_links` argument.
+- Reapplied least-privilege grants: authenticated execution only; anon execution denied.
+- Recorded the deployed changes in `findlyts_official` migrations `20261220132251_add_event_official_links.sql` and `20261220132311_creator_event_official_links_rpc.sql`.
+
+**Verified:** The live column exists; both RPC signatures now include `p_official_links jsonb`; authenticated can execute the RPCs and anon cannot. This resolves the official-links parameter/column mismatch only. It does not prove full event create/edit success, venue partnership integration, record-class enforcement or Public Event coordinate persistence.
 ### F-19 — Live project has no verified venue/company fixture for partnership end-to-end testing
 
 **Severity: Medium — live E2E verification limitation**
