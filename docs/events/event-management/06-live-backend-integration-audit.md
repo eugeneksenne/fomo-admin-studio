@@ -339,6 +339,20 @@ That migration also increments `event_ticket_tiers.quantity_sold` when it create
 - Convert a reservation to sold only after verified payment and ticket issuance.
 - Ensure a failed payment, expired hold or replay cannot oversell or double-release inventory.
 
+### F-18 — Late successful payment can revive an expired/cancelled inventory hold
+
+**Severity: Critical — oversell and unfulfilled-payment risk in the unapplied migration**
+
+The repository's proposed inventory-hold migration cancels pending orders and releases reserved inventory after the hold expires. The proposed provider-success function then looks up the order by reference and marks it `PAID` before issuing tickets; it does not first require the order to remain pending with a valid reservation.
+
+A delayed provider success arriving after the hold has been released could therefore issue tickets against inventory that may already have been sold to another buyer.
+
+**Action:**
+- Define a single order/payment state machine for pending, provider-pending, paid, failed, expired, cancelled and captured-but-unfulfilled states.
+- Do not release a reservation while a payment intent may still be captured unless the provider has confirmed failure/expiry.
+- On a late successful capture, do not silently issue beyond inventory. Route to a reconciled fulfilment or provider-refund workflow and keep the money out of organiser-available earnings until resolved.
+- Add concurrency tests for provider success racing the expiry sweep, duplicate webhooks, and two buyers competing for the final unit.
+
 ### F-17 — Organiser order rows omit payment status in the Android model
 
 **Severity: High — misleading sales display**
@@ -409,4 +423,4 @@ This remains a targeted integration audit, not a full security certification.
 
 **Current gate: BLOCKED for the new product integration.**
 
-F-03 and F-04 are remediated. F-05 is remediated for the eight event-approval RPCs. F-01 (persistent organiser-to-venue relationship), F-02 (paired organiser venue selection in the existing event-create backend), F-06 and F-13 through F-17 (ticket purchase, payment, inventory, refund and sales integrity); F-12 direct client writes are now blocked and F-09 (company workspace/event ownership integration) remain blockers. F-07 and F-08 also require permission and event-list contract reconciliation. F-10 requires an explicit step-count/source-of-truth decision before any client-side wizard change, and F-11 requires the controlled Venue/Public event-type payload to be reconciled before publication-gate integration. The existing event-creation wizard remains protected and must not be redesigned as part of these fixes.
+F-03 and F-04 are remediated. F-05 is remediated for the eight event-approval RPCs. F-01 (persistent organiser-to-venue relationship), F-02 (paired organiser venue selection in the existing event-create backend), F-06 and F-13 through F-18 (ticket purchase, payment, inventory, refund and sales integrity); F-12 direct client writes are now blocked and F-09 (company workspace/event ownership integration) remain blockers. F-07 and F-08 also require permission and event-list contract reconciliation. F-10 requires an explicit step-count/source-of-truth decision before any client-side wizard change, and F-11 requires the controlled Venue/Public event-type payload to be reconciled before publication-gate integration. The existing event-creation wizard remains protected and must not be redesigned as part of these fixes.
