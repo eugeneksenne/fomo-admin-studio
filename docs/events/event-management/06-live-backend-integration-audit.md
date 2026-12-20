@@ -14,7 +14,7 @@ audit_date: "2026-12-20"
 
 **Gate: BLOCKED for new product integration. The first targeted security remediation has been applied and regression assertions pass, but persistent venue partnership, venue-use authorization and authoritative ticket/payment contracts remain unresolved.**
 
-The initial inspection was read-only. A subsequent targeted production security migration was applied on 2026-12-20 and recorded in the application repository at `supabase/migrations/20261220130000_event_management_profile_and_approval_security.sql`. It changed profile trigger/policy/privilege configuration and event-approval RPC grants/search paths; it did not alter application data or the six-step event wizard.
+The initial inspection was read-only. A subsequent targeted production security migration was applied on 2026-12-20 and recorded in the application repository at `supabase/migrations/20261220125013_event_management_profile_and_approval_security.sql`. It changed profile trigger/policy/privilege configuration and event-approval RPC grants/search paths; it did not alter application data or the six-step event wizard.
 
 The live backend already contains meaningful Creator Studio, venue-claim, event-approval and ticket-management infrastructure. The correct direction is to reuse and reconcile those contracts, not create duplicate account, venue or ticket systems.
 
