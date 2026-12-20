@@ -67,6 +67,19 @@ The canonical taxonomy defines a separate event **record class**. It must not be
 - Preserve the existing free-text `p_event_type` payload and historical values. Reconcile/map it to the approved event-format field separately; never overwrite it with record-class values.
 - Do not infer record class from `venue_id`, and do not add a duplicate `event_mode` field. Add a distinct `record_class` field only after the canonical field mapping and location semantics are approved.
 
+### 3.2.1 Six-step wizard field mapping — preserve the existing UX
+
+The existing six-step specification already defines the required user-facing choice; this is a data-contract reconciliation, not a request to redesign the wizard.
+
+| Existing six-step input | Canonical meaning | Current Android/live mapping | Required backend mapping |
+|---|---|---|---|
+| Screen 1 — Event Type: Venue Event / Public Event | Event record class | Android `EventDraft.eventType` is currently free text and is sent as `p_event_type`; live `events.event_type` stores that legacy text | Map the existing selector to a separate `record_class` value. Preserve legacy `event_type` values; do not overwrite them. |
+| Screen 2 — Venue Event location | Canonical venue/branch | `venue_id` is sent for create; update RPC has no venue ID | Persist canonical `venue_id`; validate partnership/owner authority for Venue Event. |
+| Screen 2 — Public Event location | Public place name, address, confirmed map coordinates | `venue_name` and `location_address` can be sent; `EventDraft.latitude/longitude` are omitted by Android and the create RPC | Persist confirmed latitude/longitude, place name/address and timezone. Do not require commercial venue partnership. |
+| Review & Publish — visibility | Public/private/invite-only audience visibility | Live `visibility` field | Keep independent from `record_class`. |
+
+This mapping is the implementation target. Before changing Android or SQL, reconcile the current nine-step Android source against the protected six-step Admin Studio UX contract. Do not add screens, change the six-step sequence, or silently reinterpret existing free-text `event_type` data.
+
 ### 3.3 Who can approve a partnership
 
 - The venue must have an approved `venue_claims` record and a currently authorised venue owner.
