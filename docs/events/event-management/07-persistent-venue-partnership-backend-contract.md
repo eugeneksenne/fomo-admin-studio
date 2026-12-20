@@ -293,6 +293,7 @@ Update `event_publication_gates(event_id)` so:
 8. **PENDING:** Update `event_publication_gates(event_id)` for Venue Event versus Public Event/Tour Stop while preserving legacy unclassified event behaviour.
 9. **PENDING:** Add `organizer_company_id` and company event capability support only after the company workspace context is defined and tested.
 10. **PARTIAL:** Partnership schema/RPCs are deployed. Client call integration and removal of the legacy event-specific path must wait for compatibility telemetry and end-to-end tests.
+12. **DONE:** Deploy `events.official_links` and align `creator_create_event` / `creator_update_event` with the Android `p_official_links` argument; authenticated-only grants verified.
 11. **PENDING:** Run all tests in §10, including real multi-user organiser/owner flows, before enabling the organiser Venue Connections UI.
 
 Do not backfill legacy `event_type` or ownership values from guesses. Produce a reviewable classification report first.
@@ -341,6 +342,7 @@ Implemented live:
 - Approval, decline, withdrawal and revocation audit records and in-app notifications.
 - `creator_inbox` recognises pending venue partnership requests as requiring a response.
 - Internal `creator_can_use_venue_for_event(venue_id, company_id)` helper recognises an active exact-venue partnership without granting venue ownership.
+- `events.official_links` is present and both event create/update RPCs accept the Android `p_official_links` argument; HTTPS/platform validation is deployed and anon execution is denied.
 
 Verified:
 - The migration applied successfully to the live project.
@@ -349,6 +351,7 @@ Verified:
 - Partnership tables are not directly exposed to authenticated clients.
 
 **Still blocked — this is not completed event creation integration:**
+- Official event links were reconciled, but this does not prove the full create/edit RPC succeeds for all current client payloads; authenticated end-to-end create/edit tests are still required.
 - Existing `creator_create_event` still needs to call the new venue-use helper for a Venue Event.
 - Draft venue reassignment and publication gates still need the same principal/venue authorization check.
 - The actual Android company workspace context is not yet carried into the event create RPC. Company partnership requests are supported, but company-owned event creation is not thereby enabled.
