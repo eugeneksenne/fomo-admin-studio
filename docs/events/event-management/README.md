@@ -18,6 +18,7 @@ This folder defines the organiser onboarding and Event Management experience sur
 4. [Ticket Sales Management](03-ticket-sales-management.md) — event-scoped sales as the primary route and the universal aggregate as secondary.
 5. [Venue Partnerships and Connections](05-venue-partnerships-and-connections.md) — organiser requests, venue-owner approval, relationship scope and revocation.
 6. [Live Backend Integration Audit](06-live-backend-integration-audit.md) — verified existing Supabase capabilities, integration gaps, security blockers and implementation sequence.
+7. [Persistent Venue Partnership Backend Contract](07-persistent-venue-partnership-backend-contract.md) — proposed request/relationship/audit model, event-type gates, company ownership, permissions and migration plan.
 
 ## End-to-end relationship
 
