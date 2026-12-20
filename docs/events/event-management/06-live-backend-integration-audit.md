@@ -325,6 +325,22 @@ That migration also increments `event_ticket_tiers.quantity_sold` when it create
 - Convert a reservation to sold only after verified payment and ticket issuance.
 - Ensure a failed payment, expired hold or replay cannot oversell or double-release inventory.
 
+### F-19 — Live project has no verified venue/company fixture for partnership end-to-end testing
+
+**Severity: Medium — live E2E verification limitation**
+
+The current live dataset has:
+- One approved individual Event Organiser role verification.
+- Zero approved venue claims with `otp_verified_at` populated and matching `venues.claimed_by`.
+- Zero companies with `verification_status='approved'` (the observed company record is still `draft`).
+
+The schema, RPC grants, RLS and static regression assertions can be verified, but a genuine organiser → verified venue owner → approve → active partnership workflow cannot be exercised against a valid production venue-owner fixture without creating or modifying real ownership data.
+
+**Action:**
+- Do not fabricate a venue claim or alter a real venue owner to manufacture a test.
+- Use a disposable Supabase branch/test project with dedicated organiser, company and OTP-verified venue-owner fixtures for multi-user integration tests.
+- Before enabling the UI in production, complete an end-to-end test with separate authenticated organiser and venue-owner accounts.
+
 ### F-18 — Late successful payment can revive an expired/cancelled inventory hold
 
 **Severity: Critical — oversell and unfulfilled-payment risk in the unapplied migration**
@@ -409,4 +425,4 @@ This remains a targeted integration audit, not a full security certification.
 
 **Current gate: BLOCKED for the new product integration.**
 
-F-03 and F-04 are remediated. F-05 is remediated for the eight event-approval RPCs. F-02 (paired organiser venue selection in the existing event-create backend), F-06 and F-13 through F-18 (ticket purchase, payment, inventory, refund and sales integrity), F-09 (company workspace/event ownership integration), F-10/F-11 (wizard source and record-class reconciliation) remain blockers. F-01 persistent partnership request/approval is implemented; F-12 direct client order/ticket writes are blocked. F-07 and F-08 still require permission and event-list contract reconciliation. The existing event-creation wizard remains protected and must not be redesigned as part of these fixes.
+F-03 and F-04 are remediated. F-05 is remediated for the eight event-approval RPCs. F-02 (paired organiser venue selection in the existing event-create backend), F-06 and F-13 through F-18 (ticket purchase, payment, inventory, refund and sales integrity), plus F-19 (multi-user test fixtures), F-09 (company workspace/event ownership integration), F-10/F-11 (wizard source and record-class reconciliation) remain blockers. F-01 persistent partnership request/approval is implemented; F-12 direct client order/ticket writes are blocked. F-07 and F-08 still require permission and event-list contract reconciliation. The existing event-creation wizard remains protected and must not be redesigned as part of these fixes.
