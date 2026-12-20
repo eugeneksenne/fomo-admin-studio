@@ -33,6 +33,7 @@ Show:
 - Status: Draft, Upcoming, Live, Cancelled or Completed only where those states exist in the backend contract.
 - Visibility where relevant.
 - Ticket/admission summary where available.
+- A **Manage Tickets** entry point when the event has a supported ticketing contract and the organiser has permission. It opens the dedicated Ticket Sales Management module; it does not open or modify the event-creation wizard.
 - Flash Drop summary when attached.
 
 Do not invent activity numbers, ticket sales, revenue or attendee metrics. Show a metric only when a real authorised data source supplies it.
@@ -55,7 +56,7 @@ For a published upcoming event, provide actions only when authorised:
 - View Event.
 - Cancel Event.
 
-Edit Event routes to the existing event-editing experience and must not silently create a second event. Ticket and Flash Drop management use their respective existing contracts.
+Edit Event routes to the existing event-editing experience and must not silently create a second event. Ticket management opens the dedicated [Ticket Sales Management](03-ticket-sales-management.md) module and uses verified ticket/order/payment contracts only. Flash Drop management uses its existing contract.
 
 Cancel Event requires a confirmation explaining that the event will be cancelled and what attendees may see/receive, based on supported product behaviour. Cancellation is a lifecycle transition, not deletion. Do not promise refunds or notifications unless the relevant services confirm them.
 
@@ -97,11 +98,19 @@ If these lifecycle states exist:
 - Use clear text labels and icons; do not rely on colour alone.
 - Support screen readers, font scaling, keyboard/safe-area behaviour and touch targets.
 
-## 9. Implementation boundary
+## 9. Ticket Sales integration
+
+- **Manage Tickets** must be available from the event detail control centre when the organiser has the required event-level permission.
+- Open Ticket Sales scoped to this stable event ID; do not show aggregate sales for unrelated events in this context.
+- If no verified order/sales source exists, explain that ticket sales data is not connected. Do not show zero or illustrative figures.
+- The universal Ticket Sales overview and this event-specific entry point use the same module and metric definitions.
+- External ticket-provider links are not FOMO ticket orders. Show provider sales only when an authorised, verified provider contract exposes them.
+
+## 10. Implementation boundary
 
 This document defines UX behaviour, not backend schema. Before implementation inspect existing event, ticket, Flash Drop, analytics and permission contracts. Do not create speculative fields, endpoints or status transitions.
 
-## 10. Acceptance criteria
+## 11. Acceptance criteria
 
 1. Correct event details load for the selected event ID.
 2. Server permissions are rechecked before showing protected controls and submitting actions.
@@ -112,3 +121,5 @@ This document defines UX behaviour, not backend schema. Before implementation in
 7. Cancellation is not implemented as deletion.
 8. Errors preserve data and do not falsely report success.
 9. Returning to My Events restores the prior tab and scroll position where practical.
+10. Manage Tickets opens the dedicated ticket-sales module scoped to the selected event and respects event-level permissions.
+11. Ticket metrics are shown only from verified sources; missing integration is not represented as zero sales.
