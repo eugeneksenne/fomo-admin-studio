@@ -174,6 +174,19 @@ The exact function names may be adjusted to match repository conventions before 
 
 Do not expose raw request/relationship tables for client writes. Revoke PUBLIC/anon EXECUTE from protected RPCs and grant only to the required role(s). Pin SECURITY DEFINER search paths and test effective grants.
 
+## 5.1 Notification integration
+
+The live project already has `public.notifications` and the `creator_inbox(p_limit)` RPC. Reuse this notification store and inbox projection; do not create a second notification engine or a parallel inbox table.
+
+Required in-app notification events:
+- New partnership request: notify the verified venue owner.
+- Approved/declined/more-information decision: notify the requesting organiser user; for a company principal, also notify only active company members who hold owner/administrator or relevant event-management permission.
+- Request withdrawal/expiry and partnership revocation: notify the affected organiser principal and venue owner as appropriate.
+
+Use a dedicated notification kind such as `venue_partnership_request` for actionable owner inbox entries and `venue_partnership_status` for organiser status updates. Payloads contain only stable request/partnership IDs, venue ID, safe organiser display identity and status. Do not include private contact data, evidence or buyer information.
+
+Extend `creator_inbox` so `venue_partnership_request` is marked `needs_response=true` only while the request is pending. Notification insertion must happen in the same transaction as the committed request/decision transition or through an idempotent outbox. Push delivery remains the Notifications service's responsibility; in-app request state is authoritative if delivery fails.
+
 ## 6. Event creation and publication integration
 
 ### 6.1 Existing wizard compatibility
