@@ -185,6 +185,21 @@ This audit does not change the wizard. The discrepancy must be reconciled agains
 
 **Action:** Record the actual shipped screen sequence and map its existing `EventDraft` fields and RPC payloads to the canonical six-step specification. Resolve documentation/count drift without changing the user's approved flow unless separately authorised.
 
+### F-11 — Venue/Public event mode is not represented separately in the live event model
+
+**Severity: High — product-rule and publication-gate blocker**
+
+The inspected Android `EventDraft.eventType` is a free-text descriptive subtype. The event Basics step gives examples such as “Club night”, “Concert” and “Festival”, and the client sends this value as `p_event_type` to `creator_create_event`. The live `events` table has `event_type`, but no separate `event_mode` field was found.
+
+The approved product rule distinguishes **Venue Event** from **Public Event** independently of public/private visibility. The backend cannot safely enforce that rule by overloading descriptive `event_type` or inferring mode from whether `venue_id` is populated: a Public Event may still have a confirmed physical location.
+
+**Action:**
+- Add a separate canonical `event_mode` contract for `venue` / `public`, after reconciling the approved wizard field mapping.
+- Preserve existing `event_type` as descriptive subtype.
+- Carry event_mode through the existing wizard's current payload without redesigning or adding screens unless separately authorised.
+- Enforce event_mode in create/update/publication server-side RPCs and preserve a compatibility path for legacy events.
+- Do not deploy partnership publication gates until this distinction is represented and tested.
+
 ### F-06 — Ticket summary is not yet a verified financial sales ledger
 
 **Severity: High — reporting blocker**
@@ -251,6 +266,7 @@ At minimum, prove:
 - A draft/unverified company cannot publish; an approved company still requires the user's applicable organiser capability.
 - Company members receive only their explicit event/ticket/financial capabilities; membership alone never grants refund or financial access.
 - The actual Android event wizard step sequence and canonical product specification are reconciled without changing the protected wizard UI.
+- Venue/Public event mode is stored and validated independently from descriptive subtype text such as Club night, Concert or Festival.
 
 ## 7. Audit limitations
 
@@ -270,4 +286,4 @@ This remains a targeted integration audit, not a full security certification.
 
 **Current gate: BLOCKED for the new product integration.**
 
-F-03 and F-04 are remediated. F-05 is remediated for the eight event-approval RPCs. F-01 (persistent organiser-to-venue relationship), F-02 (paired organiser venue selection in the existing event-create backend), F-06 (authoritative ticket/payment accounting) and F-09 (company workspace/event ownership integration) remain blockers. F-07 and F-08 also require permission and event-list contract reconciliation. F-10 must be reconciled before any client-side wizard integration, without changing the protected wizard UI. The existing event-creation wizard remains protected and must not be redesigned as part of these fixes.
+F-03 and F-04 are remediated. F-05 is remediated for the eight event-approval RPCs. F-01 (persistent organiser-to-venue relationship), F-02 (paired organiser venue selection in the existing event-create backend), F-06 (authoritative ticket/payment accounting) and F-09 (company workspace/event ownership integration) remain blockers. F-07 and F-08 also require permission and event-list contract reconciliation. F-10 must be reconciled before any client-side wizard integration, and F-11 requires a separate Venue/Public event-mode field, without changing the protected wizard UI. The existing event-creation wizard remains protected and must not be redesigned as part of these fixes.
