@@ -268,19 +268,19 @@ Update `event_publication_gates(event_id)` so:
 
 ## 9. Migration and rollout sequence
 
-1. Reconcile the approved wizard sequence and field mapping against the canonical Event Management master, field matrix and actual Android client. The controlled Venue/Public value must reach the backend without changing the protected wizard UX unless separately authorised.
-2. Confirm exact company context selection and company-member permissions before adding company-owned events.
-3. Create request, relationship and append-only audit tables with CHECK/FK/index constraints.
-4. Enforce verified venue-owner-only approval for the initial release; do not add a manager delegation permission in this migration.
-5. Add server-side request/list/detail/decision/withdraw/revoke RPCs and grants.
-6. Add internal `creator_can_use_venue_for_event` authorization helper.
-7. Update event creation and venue assignment backend to accept an active partnership without treating it as venue ownership.
-8. Update `event_publication_gates` for Venue Event versus Public Event while preserving legacy null event_type behaviour.
-9. Add `organizer_company_id` and company event capability support only after the company workspace context is defined and tested.
-10. Deploy in compatibility order: schema and RPCs first, client call integration second, old path removal only after telemetry confirms adoption.
-11. Run all tests in §10 before enabling the organiser Venue Connections UI.
+1. **PENDING:** Reconcile the protected wizard sequence and field mapping against the canonical Event Management master, taxonomy and actual Android client. The record class must reach the backend without changing the existing wizard UX.
+2. **PENDING:** Confirm exact company context selection and company-member permissions before enabling company-owned event creation.
+3. **DONE:** Create request, relationship and append-only audit tables with CHECK/FK/index constraints.
+4. **DONE:** Enforce verified venue-owner-only approval for the initial release; manager delegation is excluded.
+5. **DONE:** Add server-side request/list/detail/decision/withdraw/revoke RPCs, notifications and least-privilege grants.
+6. **DONE:** Add internal `creator_can_use_venue_for_event` authorization helper, with individual/company principal isolation.
+7. **PENDING:** Update event creation and venue assignment backend to accept an active partnership without treating it as venue ownership.
+8. **PENDING:** Update `event_publication_gates(event_id)` for Venue Event versus Public Event/Tour Stop while preserving legacy unclassified event behaviour.
+9. **PENDING:** Add `organizer_company_id` and company event capability support only after the company workspace context is defined and tested.
+10. **PARTIAL:** Partnership schema/RPCs are deployed. Client call integration and removal of the legacy event-specific path must wait for compatibility telemetry and end-to-end tests.
+11. **PENDING:** Run all tests in §10, including real multi-user organiser/owner flows, before enabling the organiser Venue Connections UI.
 
-Do not backfill legacy event_type or ownership values from guesses. Produce a reviewable classification report first.
+Do not backfill legacy `event_type` or ownership values from guesses. Produce a reviewable classification report first.
 
 ## 10. Required regression and end-to-end tests
 
