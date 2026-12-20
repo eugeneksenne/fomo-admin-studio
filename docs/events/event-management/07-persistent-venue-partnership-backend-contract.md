@@ -1,7 +1,7 @@
 ---
 title: "Persistent Venue Partnership Backend Contract"
 version: "1.0.0"
-status: "Proposed backend contract — not deployed"
+status: "Partnership request/approval backend deployed; event creation integration pending"
 project: "findlyts"
 created: "2026-12-20"
 last_updated: "2026-12-20"
@@ -13,7 +13,7 @@ last_updated: "2026-12-20"
 
 Define the backend model that lets an Event Organiser request a lasting relationship with one canonical venue/branch, receive explicit approval from its verified venue owner, and create future Venue Events at that venue.
 
-This contract reconciles the live Supabase schema observed on 2026-12-20. It is a proposed implementation contract, not a claim that these tables or RPCs already exist.
+This contract reconciles the live Supabase schema observed on 2026-12-20. The persistent partnership request/approval schema and RPCs are deployed; event creation, reassignment and publication integration remain pending.
 
 **Protected boundary:** the existing six-step Create Event wizard is complete. Do not redesign, reorder, replace or add screens to it. Backend changes must support the current wizard fields and steps. Any RPC/client contract update must preserve the existing UX and be separately reviewed.
 
@@ -35,7 +35,7 @@ The existing `event_venue_approval_requests` model is tied to one event and one 
 
 1. `creator_create_event(...)` rejects a non-null `p_venue_id` unless `creator_owns_venue(p_venue_id)` is true. That helper checks an approved venue claim or an active venue staff assignment with `manage_venue`/`create_events`. It does not recognise a separate organiser partnership.
 2. `event_publication_gates(...)` currently treats a linked venue as owner-authorised, event-specifically approved, or awaiting event-specific approval. It does not recognise a persistent partnership.
-3. The live `events.event_type` column exists but the inspected database rows were null. The Android client currently sends the Basics-step free-text value (examples: “Club night”, “Concert”, “Festival”) as `p_event_type`. This conflicts with the canonical Event Wizard field matrix, which defines Event Type as the controlled choice Venue Event or Public Event. Do not infer the mode from `venue_id`, and do not add a second `event_mode` column until the canonical field mapping is reconciled. The required server contract is a controlled Venue/Public event type; the current client payload does not yet satisfy it.
+3. The live `events.event_type` column and Android `EventDraft.eventType` represent a legacy free-text descriptive subtype (examples: “Club night”, “Concert”, “Festival”). The canonical taxonomy defines a separate event record class: Venue Event, Public Event or Tour Stop. No separate `record_class` field exists in the live table or current Android draft. Do not repurpose `event_type`, infer record class from `venue_id`, or change the client payload until the canonical field mapping is approved.
 4. `events.organizer_id` and `created_by` reference user identities. The event permission function does not currently include company membership permissions, even though `company_memberships` and `cs12_company_permissions(company_id)` exist.
 5. The existing event update RPC does not accept a canonical `venue_id` parameter. The exact existing wizard save sequence must be mapped before choosing a safe venue-assignment RPC contract.
 6. The Android client trace is now confirmed in `android/app/src/main/java/app/organicmaps/home/creatorstudio/data/SupabaseCreatorStudioSource.kt`: `createEvent` calls `creator_create_event` with `p_venue_id` and `p_event_type`; `updateEvent` calls `creator_update_event` without a venue ID. The source interface explicitly documents that this update RPC cannot relink the canonical venue.
@@ -57,14 +57,15 @@ The existing `event_venue_approval_requests` model is tied to one event and one 
 
 ### 3.2 Public Event versus Venue Event
 
-These are controlled event-type values, not public/private visibility values.
+The canonical taxonomy defines a separate event **record class**. It must not be conflated with the legacy `events.event_type` descriptive subtype, category, subcategory, event format or public/private visibility.
 
-- The canonical event-type contract is `event_type='venue'` or `event_type='public'` (use the project's approved canonical enum/key casing when the central taxonomy is reconciled).
-- This follows the canonical wizard field matrix: Venue Owner is limited to Venue Event; an authorised Event Organiser may choose Venue Event or Public Event.
+- Proposed stable record-class keys are `venue_event`, `public_event` and `tour_stop`; confirm these IDs against the canonical taxonomy registry before migration.
 - **Venue Event:** must target a canonical venue/branch and have an active partnership with that exact venue, or be created by a verified venue owner / explicitly authorised venue operator under the existing ownership model.
-- **Public Event:** does not require a venue partnership. It may use a custom location or a confirmed physical location according to the approved Public Event location contract. A canonical physical location alone must not force a Venue Event partnership.
+- **Public Event:** must target an eligible canonical public-place location under the Public Event location contract. It does not require a venue partnership. A physical location alone must not force a Venue Event partnership.
+- **Tour Stop:** remains a distinct record class linked to its parent tour/creator identity. Its host location and venue permissions must follow the canonical Tour Stop contract; it must not be silently reclassified as Venue Event or Public Event.
 - Event visibility remains independently controlled by the existing `visibility` field (`public`, `private`, `invite_only`).
-- The Android client currently sends free-text subtype examples as `p_event_type`; this must be reconciled before enforcing the controlled Venue/Public values. Move descriptive subtype to the approved category/subcategory taxonomy or another centrally approved field. Do not add an `event_mode` duplicate or silently discard subtype data.
+- Preserve the existing free-text `p_event_type` payload and historical values. Reconcile/map it to the approved event-format field separately; never overwrite it with record-class values.
+- Do not infer record class from `venue_id`, and do not add a duplicate `event_mode` field. Add a distinct `record_class` field only after the canonical field mapping and location semantics are approved.
 
 ### 3.3 Who can approve a partnership
 
@@ -200,25 +201,29 @@ Extend `creator_inbox` so `venue_partnership_request` is marked `needs_response=
 ### 6.2 Draft creation and venue selection
 
 For a new Venue Event:
-- Server requires controlled `event_type='venue'`.
-- Server requires a canonical `venue_id`.
+- Server requires `record_class='venue_event'` using the approved canonical key.
+- Server requires a canonical venue/branch ID.
 - Server verifies the event organiser principal has an active partnership for that exact venue, or is a verified venue owner / explicitly authorised venue operator under the existing ownership route.
 - A pending request is not sufficient.
 - Changing the venue on a draft rechecks the new venue relationship.
 - The event creator remains the event creator; the venue owner does not become event owner.
 
 For a Public Event:
-- Server requires controlled `event_type='public'`.
-- A custom location remains supported.
-- A selected physical venue/location does not require a partnership solely because it has a canonical venue ID.
+- Server requires `record_class='public_event'` using the approved canonical key.
+- Server requires an eligible canonical public-place location under the Public Event location contract.
+- A commercial venue partnership is not required solely because a physical location is associated with the event.
 - The app must not silently convert Public Event to Venue Event based on location selection.
+
+For a Tour Stop:
+- Server requires `record_class='tour_stop'` and a valid parent tour/creator relationship.
+- Venue/public-place location and any venue permission are evaluated under the canonical Tour Stop rules; do not silently coerce the record class.
 
 ### 6.3 Publication gate
 
 Update `event_publication_gates(event_id)` so:
 - Venue Event passes its venue gate only when an active partnership exists for the event's organiser principal and exact `venue_id`, or a verified owner/explicitly authorised venue operator is the organiser principal.
 - Public Event does not require a venue partnership; its existing event-completeness and organiser verification gates still apply.
-- Legacy rows with null `event_type` retain the current event-specific approval/owner compatibility behaviour until explicitly classified.
+- Legacy rows with no `record_class` retain the current event-specific approval/owner compatibility behaviour until explicitly classified. Preserve their existing `event_type` descriptive values.
 - Do not infer Venue/Public type from the presence/absence of `venue_id`; preserve existing descriptive text until the migration/backfill plan is approved.
 - The existing `event_venue_approval_requests` workflow remains available for legacy events and explicitly supported one-off approval cases, but it must not demand a second approval for a Venue Event already covered by an active standing partnership unless a separate product rule is approved.
 - Recheck partnership status on every publish/republish operation. A stale client cache cannot authorise publication.
