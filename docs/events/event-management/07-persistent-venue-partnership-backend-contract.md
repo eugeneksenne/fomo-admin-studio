@@ -211,8 +211,10 @@ For a new Venue Event:
 For a Public Event:
 - Server requires `record_class='public_event'` using the approved canonical key.
 - Server requires an eligible canonical public-place location under the Public Event location contract.
+- Persist the organiser-confirmed latitude/longitude, public-facing place name/address and resolved IANA timezone. Device GPS is assistance only; the user-confirmed event pin is authoritative.
 - A commercial venue partnership is not required solely because a physical location is associated with the event.
 - The app must not silently convert Public Event to Venue Event based on location selection.
+- Current Android/create/update RPCs do not yet persist confirmed coordinates; add this only in the reviewed record-class/location contract migration.
 
 For a Tour Stop:
 - Server requires `record_class='tour_stop'` and a valid parent tour/creator relationship.
