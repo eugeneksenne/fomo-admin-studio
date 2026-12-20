@@ -115,7 +115,7 @@ Decline requires a reason selection or optional safe explanation. Do not expose 
 
 ### 4.3 Who may decide
 
-Only an active venue owner or a specifically authorised venue manager role with the partnership-management permission may approve/decline.
+Only the verified venue owner who holds the approved canonical venue claim may approve/decline. Generic venue staff or managers cannot approve a partnership in the initial release. Any future delegation requires a separate explicit owner-granted permission and product approval.
 
 - A pending or rejected venue claim cannot approve requests.
 - A venue member without partnership-management permission cannot decide.
