@@ -267,9 +267,9 @@ The current `creator_ticket_summary` counts ticket records, while `creator_ticke
 
 **Action:** Confirm whether the client can safely filter the returned records or whether the query contract needs status-aware pagination/filtering. Ensure the 200-row cap cannot silently hide events and Draft ordering uses a reliable updated/edited timestamp. Do not infer Live from device time.
 
-### F-12 — Authenticated clients can directly create and mutate orders
+### F-12 — Authenticated clients could directly create and mutate orders
 
-**Severity: Critical — payment integrity vulnerability**
+**Status: RESOLVED — production migration applied and regression assertions passed.**
 
 Live metadata confirms:
 - `orders_own` is an `ALL` policy for authenticated users with `creator_id = auth.uid()`.
@@ -279,13 +279,14 @@ Live metadata confirms:
 
 The Android ticket purchase source explicitly states that client-side order insertion would allow a one-line price-tampering exploit and uses an RPC instead. The live database policy contradicts that security contract.
 
-**Action:**
-- Remove the broad `orders_own` ALL policy.
-- Revoke direct INSERT/UPDATE/DELETE on `orders` from PUBLIC, anon and authenticated.
-- Keep narrowly scoped SELECT policies for the organiser and the buyer (after `buyer_id` exists).
-- Keep all order writes behind the trusted purchase, payment, refund/return and maintenance RPCs.
-- Revoke direct ticket INSERT/UPDATE/DELETE from client roles as defence in depth; ticket issuance, transfer and scanning remain server-side operations.
-- Add tests proving a buyer or organiser cannot forge amount, status, creator, buyer, quantity or refund fields through REST.
+**Remediation applied:** Migration `20261220130737_event_ticket_order_write_guard_and_buyer_read.sql`:
+- Added `orders.buyer_id` with a profile FK and buyer index.
+- Removed the broad `orders_own` ALL policy.
+- Replaced it with separate organiser and buyer SELECT-only policies.
+- Revoked direct INSERT/UPDATE/DELETE on `orders` from PUBLIC, anon and authenticated.
+- Revoked direct INSERT/UPDATE/DELETE on `tickets` from client roles.
+
+Live privilege checks confirm client DML is denied while scoped SELECT remains. The committed regression test passed against the live database. Order writes must now use trusted server-side operations. This closes the direct-write vulnerability; it does not deploy the missing purchase RPCs or prove payment integrity.
 
 ### F-13 — Organiser refund action does not move money
 
@@ -408,4 +409,4 @@ This remains a targeted integration audit, not a full security certification.
 
 **Current gate: BLOCKED for the new product integration.**
 
-F-03 and F-04 are remediated. F-05 is remediated for the eight event-approval RPCs. F-01 (persistent organiser-to-venue relationship), F-02 (paired organiser venue selection in the existing event-create backend), F-06 and F-12 through F-17 (ticket purchase, payment, inventory, refund and sales integrity) and F-09 (company workspace/event ownership integration) remain blockers. F-07 and F-08 also require permission and event-list contract reconciliation. F-10 requires an explicit step-count/source-of-truth decision before any client-side wizard change, and F-11 requires the controlled Venue/Public event-type payload to be reconciled before publication-gate integration. The existing event-creation wizard remains protected and must not be redesigned as part of these fixes.
+F-03 and F-04 are remediated. F-05 is remediated for the eight event-approval RPCs. F-01 (persistent organiser-to-venue relationship), F-02 (paired organiser venue selection in the existing event-create backend), F-06 and F-13 through F-17 (ticket purchase, payment, inventory, refund and sales integrity); F-12 direct client writes are now blocked and F-09 (company workspace/event ownership integration) remain blockers. F-07 and F-08 also require permission and event-list contract reconciliation. F-10 requires an explicit step-count/source-of-truth decision before any client-side wizard change, and F-11 requires the controlled Venue/Public event-type payload to be reconciled before publication-gate integration. The existing event-creation wizard remains protected and must not be redesigned as part of these fixes.
