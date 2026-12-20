@@ -35,7 +35,7 @@ The existing `event_venue_approval_requests` model is tied to one event and one 
 
 1. `creator_create_event(...)` rejects a non-null `p_venue_id` unless `creator_owns_venue(p_venue_id)` is true. That helper checks an approved venue claim or an active venue staff assignment with `manage_venue`/`create_events`. It does not recognise a separate organiser partnership.
 2. `event_publication_gates(...)` currently treats a linked venue as owner-authorised, event-specifically approved, or awaiting event-specific approval. It does not recognise a persistent partnership.
-3. `events.event_type` currently has no enforced allowed-value constraint; the inspected existing records had null event_type. New writes must explicitly distinguish `venue` and `public`, while legacy rows require a compatibility path.
+3. The existing `events.event_type` field is currently used by the Android client as descriptive event subtype text (the Basics step gives examples such as “Club night”, “Concert” and “Festival”). It is not the Venue Event/Public Event mode. The inspected database rows had null event_type, and there is no separate `event_mode` field in the live `events` table or the inspected `EventDraft` model. Do not overload `event_type` or infer mode from `venue_id`. A separate canonical `event_mode` (`venue` or `public`) is required, but it must be reconciled with the protected existing wizard contract before rollout.
 4. `events.organizer_id` and `created_by` reference user identities. The event permission function does not currently include company membership permissions, even though `company_memberships` and `cs12_company_permissions(company_id)` exist.
 5. The existing event update RPC does not accept a canonical `venue_id` parameter. The exact existing wizard save sequence must be mapped before choosing a safe venue-assignment RPC contract.
 6. The Android client trace is now confirmed in `android/app/src/main/java/app/organicmaps/home/creatorstudio/data/SupabaseCreatorStudioSource.kt`: `createEvent` calls `creator_create_event` with `p_venue_id` and `p_event_type`; `updateEvent` calls `creator_update_event` without a venue ID. The source interface explicitly documents that this update RPC cannot relink the canonical venue.
@@ -57,12 +57,14 @@ The existing `event_venue_approval_requests` model is tied to one event and one 
 
 ### 3.2 Public Event versus Venue Event
 
-These are event types, not public/private visibility values.
+These are event modes, not descriptive event subtypes and not public/private visibility values.
 
+- Introduce a separate canonical `events.event_mode` field with controlled values `venue` and `public`.
+- Preserve `events.event_type` for the descriptive subtype already used by the Android Basics step (for example, Club night, Concert or Festival). Do not change its meaning or silently migrate its values.
 - **Venue Event:** must target a canonical venue/branch and have an active partnership with that exact venue, or be created by a verified venue owner / explicitly authorised venue operator under the existing ownership model.
-- **Public Event:** does not require a venue partnership. It may use a custom location or a confirmed physical location according to the existing Public Event location contract. A canonical physical location alone must not force a Venue Event partnership.
+- **Public Event:** does not require a venue partnership. It may use a custom location or a confirmed physical location according to the approved Public Event location contract. A canonical physical location alone must not force a Venue Event partnership.
 - Event visibility remains independently controlled by the existing `visibility` field (`public`, `private`, `invite_only`).
-- New event writes must set `event_type` explicitly to `venue` or `public`. Preserve a compatibility path for legacy rows where event_type is null until they are safely classified.
+- New event writes must carry `event_mode` explicitly and the server must validate it. Legacy rows with no event_mode require a compatibility path and must not be guessed from `venue_id` or descriptive `event_type`.
 
 ### 3.3 Who can approve a partnership
 
@@ -185,7 +187,7 @@ Do not expose raw request/relationship tables for client writes. Revoke PUBLIC/a
 ### 6.2 Draft creation and venue selection
 
 For a new Venue Event:
-- Server requires `event_type='venue'`.
+- Server requires `event_mode='venue'`.
 - Server requires a canonical `venue_id`.
 - Server verifies the event organiser principal has an active partnership for that exact venue, or is a verified venue owner / explicitly authorised venue operator under the existing ownership route.
 - A pending request is not sufficient.
@@ -193,7 +195,7 @@ For a new Venue Event:
 - The event creator remains the event creator; the venue owner does not become event owner.
 
 For a Public Event:
-- Server requires `event_type='public'`.
+- Server requires `event_mode='public'`.
 - A custom location remains supported.
 - A selected physical venue/location does not require a partnership solely because it has a canonical venue ID.
 - The app must not silently convert Public Event to Venue Event based on location selection.
@@ -203,7 +205,8 @@ For a Public Event:
 Update `event_publication_gates(event_id)` so:
 - Venue Event passes its venue gate only when an active partnership exists for the event's organiser principal and exact `venue_id`, or a verified owner/explicitly authorised venue operator is the organiser principal.
 - Public Event does not require a venue partnership; its existing event-completeness and organiser verification gates still apply.
-- Legacy rows with null `event_type` retain the current event-specific approval/owner compatibility behaviour until classified.
+- Legacy rows with null `event_mode` retain the current event-specific approval/owner compatibility behaviour until explicitly classified.
+- Do not use descriptive `event_type` or the presence/absence of `venue_id` as a substitute for event_mode.
 - The existing `event_venue_approval_requests` workflow remains available for legacy events and explicitly supported one-off approval cases, but it must not demand a second approval for a Venue Event already covered by an active standing partnership unless a separate product rule is approved.
 - Recheck partnership status on every publish/republish operation. A stale client cache cannot authorise publication.
 
@@ -247,7 +250,7 @@ Update `event_publication_gates(event_id)` so:
 
 ## 9. Migration and rollout sequence
 
-1. Reconcile actual six-step wizard RPC calls and the mobile client contract.
+1. Reconcile the approved six-step wizard specification with the actual Android wizard implementation and map its existing descriptive `event_type` field separately from the required Venue/Public `event_mode`. Do not change the protected wizard screens as part of this backend work.
 2. Confirm exact company context selection and company-member permissions before adding company-owned events.
 3. Create request, relationship and append-only audit tables with CHECK/FK/index constraints.
 4. Add owner/delegate partnership permission management using explicit venue-owner consent.
@@ -279,6 +282,7 @@ Do not backfill legacy event_type or ownership values from guesses. Produce a re
 - Partnership for Branch A does not authorise Branch B.
 - Public Event at a confirmed physical location does not require a partnership.
 - Private/public visibility does not alter the Venue Event partnership requirement.
+- Venue/Public mode is stored and validated independently from descriptive subtype text such as Club night, Concert or Festival.
 - Pending, suspended, expired or revoked partnership cannot authorise new Venue Events.
 - Revocation does not silently delete, cancel or refund existing events.
 - Venue owner receives no organiser order, buyer, attendee, refund or revenue access from partnership alone.
