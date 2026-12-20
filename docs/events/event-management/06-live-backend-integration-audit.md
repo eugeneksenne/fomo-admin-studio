@@ -198,7 +198,7 @@ This is a documentation/source-of-truth conflict. It is not permission to redesi
 
 The canonical [Event Types and Categories specification](../../fomo_specs/discover_screen/07_events/EVENT_TYPES_AND_CATEGORIES_SPEC.md) distinguishes the event **record class** (Venue Event, Public Event or Tour Stop) from category, subcategory, event format, tags and visibility. The live `events` table has no separate `record_class` field.
 
-The inspected Android `EventDraft.eventType` is a free-text descriptive value. The Basics step gives examples such as “Club night”, “Concert” and “Festival”, and the client sends this as `p_event_type` to `creator_create_event`. It is not safe to repurpose this legacy field as record class, nor to infer record class from `venue_id`: a Public Event can still have a confirmed physical location.
+The protected six-step Admin Studio contract explicitly makes Screen 1 Event Type a Venue Event/Public Event selector. However, the inspected Android `EventDraft.eventType` is a free-text descriptive value. The current Android payload sends examples such as “Club night”, “Concert” and “Festival” as `p_event_type` to `creator_create_event`. The six-step selector and Android payload therefore do not currently map to the same backend field. It is not safe to repurpose this legacy field as record class, nor to infer record class from `venue_id`: a Public Event can still have a confirmed physical location.
 
 **Action:**
 - Preserve the current `event_type` payload and its legacy values until a reviewed mapping exists.
