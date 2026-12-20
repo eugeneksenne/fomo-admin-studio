@@ -111,13 +111,13 @@ Implemented:
 
 The existing event-scoped approval flow remains intact for legacy and one-off cases. The new persistent model is not yet connected to event creation or publication; that is tracked separately under F-02.
 
-### F-02 — Event creation rejects paired non-owner organisers
+### F-02 — Event creation still rejects paired non-owner organisers
 
-**Severity: High — functional blocker**
+**Severity: High — functional blocker; partnership helper now deployed**
 
-The current `creator_create_event` implementation permits a non-null venue only when `creator_owns_venue` returns true. A persistent partnership would not satisfy this predicate.
+The current `creator_create_event` implementation still permits a non-null venue only when `creator_owns_venue` returns true. The new `creator_can_use_venue_for_event(p_venue_id,p_company_id)` helper now resolves an exact active partnership for an approved individual organiser or verified company principal, while keeping personal venue ownership separate from company authority. The create/update/publication RPCs do not yet call this helper.
 
-**Action:** Add a narrowly scoped server-side venue-use capability check based on the approved relationship, without granting venue ownership or venue-edit permissions. Ensure draft creation, editing, venue changes and publication each validate the correct scope.
+**Action:** Wire the helper into the existing create/update/venue-assignment/publication server operations only after the event record-class and principal payload mapping is approved. Preserve the existing wizard UX and legacy event-specific approval behaviour.
 
 ### F-03 — Profile `account_type` privilege guard
 
