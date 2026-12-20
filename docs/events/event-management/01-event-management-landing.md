@@ -12,7 +12,7 @@ last_updated: "2026-12-20"
 # FOMO — Event Management
 ## Landing Screen UX and Functional Specification
 
-**Purpose:** The organiser's central place to create, monitor and manage all events they are authorised to manage.
+**Purpose:** The organiser's central place to find, create and manage all events they are authorised to manage. Selecting an event opens that event's complete operational workspace, where its details, ticket sales, attendees and reports are managed together.
 
 ## 1. Position in the navigation
 
@@ -20,7 +20,8 @@ Event Management is the organiser landing screen. It appears before the Create E
 
 - Opening Event Management does not create a draft and does not open the wizard.
 - **Create New Event** opens Screen 1 — Event Basics.
-- Selecting an existing event opens its Event Management Detail screen.
+- Selecting any event opens its event-specific Event Management workspace (the Event Management Detail screen), not a detached sales dashboard.
+- For published/upcoming, live, completed and cancelled events, the event workspace is the primary place to inspect event information and all available operational data. Drafts open the draft-management state of the same workspace.
 - The six-step creation wizard remains a separate flow and retains exactly six steps.
 - Returning from Event Management Detail returns to the same tab and scroll position where practical.
 
@@ -55,7 +56,7 @@ The card is visually prominent but must not overwhelm the event list.
 
 Event Management provides these destinations without changing the existing event-creation journey:
 - **My Events** — the existing Upcoming, Live and Drafts event list described below.
-- **Ticket Sales** — opens the universal Ticket Sales overview across events the organiser is authorised to manage. See [Ticket Sales Management](03-ticket-sales-management.md).
+- **Ticket Sales** — a secondary, aggregate overview across events the organiser is authorised to manage. The primary sales route is to open an event and select Ticket Sales inside that event's workspace. See [Ticket Sales Management](03-ticket-sales-management.md).
 - **Venue Connections** — opens the separate venue-linking and owner-approval workflow when that module is available. A venue connection is not implied by event creation and does not grant venue ownership.
 
 Ticket Sales may show only verified live sales data. If the ticket-order integration is unavailable for an event, show its connection state rather than zero sales.
@@ -86,7 +87,7 @@ Each event card is a single clear tap target and contains:
 
 If poster artwork is absent or unavailable, show a neutral branded fallback. Never fabricate a poster or show a fake upload state.
 
-The card surface and Manage action open the same event's Event Management Detail screen. Avoid a crowded row of secondary/destructive actions on the landing card.
+The card surface and Manage action open the same event's Event Management workspace, scoped to that event ID. Avoid a crowded row of secondary/destructive actions on the landing card. From there the organiser can move between the event's Overview, Ticket Sales, Attendees, Reports and Event Details sections according to lifecycle and permissions.
 
 ### 3.2 Upcoming tab
 
@@ -166,7 +167,7 @@ Use the existing FOMO Premium Dark design system and supplied approved mocks as 
 - Status labels must remain legible and must not rely on colour alone.
 - Portrait poster thumbnail should be large enough to identify the event while keeping card rows compact.
 - Clear spacing between Create New Event and Manage Existing Events.
-- Keep My Events focused on event discovery and management. Ticket Sales and Venue Connections are separate destinations, not extra event-card actions.
+- Keep My Events focused on event discovery and management. Venue Connections is a separate destination, not an extra event-card action. Universal Ticket Sales is a secondary aggregate route; event-specific sales are accessed inside each event's management workspace.
 - Do not show ticket sales metrics on this landing screen unless a separately approved, verified summary is available.
 - No decorative neon, glowing Live badge or purple outline around every card.
 - On narrow phones, keep event title and status visible without truncation hiding essential information. Allow venue/date to wrap gracefully.
@@ -197,3 +198,5 @@ Use the existing FOMO Premium Dark design system and supplied approved mocks as 
 12. Screen preserves selected tab and scroll position on return where practical.
 13. UI respects FOMO dark design system, approved mocks and accessibility requirements.
 14. All data access and actions respect server-side organiser permissions.
+15. Selecting a published or live event opens its event-specific operational workspace, where sales and other event operations are directly accessible.
+16. The universal Ticket Sales destination remains an aggregate shortcut and does not replace event-specific management.
