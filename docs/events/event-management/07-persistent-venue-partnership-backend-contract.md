@@ -1,0 +1,290 @@
+---
+title: "Persistent Venue Partnership Backend Contract"
+version: "1.0.0"
+status: "Proposed backend contract — not deployed"
+project: "findlyts"
+created: "2026-12-20"
+last_updated: "2026-12-20"
+---
+
+# Persistent Venue Partnership — Backend Contract
+
+## 1. Purpose and implementation boundary
+
+Define the backend model that lets an Event Organiser request a lasting relationship with one canonical venue/branch, receive explicit approval from its verified owner (or an explicitly delegated partnership approver), and create future Venue Events at that venue.
+
+This contract reconciles the live Supabase schema observed on 2026-12-20. It is a proposed implementation contract, not a claim that these tables or RPCs already exist.
+
+**Protected boundary:** the existing six-step Create Event wizard is complete. Do not redesign, reorder, replace or add screens to it. Backend changes must support the current wizard fields and steps. Any RPC/client contract update must preserve the existing UX and be separately reviewed.
+
+## 2. Verified current backend
+
+The live project already has:
+- `public.venues` as the canonical venue/branch catalogue.
+- `public.venue_claims` and approved claims as the canonical ownership-verification source.
+- `public.staff` assignments with venue/event scope, active state, invitation state and permission arrays.
+- `public.creator_accounts` and `public.creator_role_verifications` for individual Creator Studio roles.
+- `public.companies` and `public.company_memberships` for organisation identities and membership permissions.
+- `public.events.organizer_id` and `created_by` as user identities.
+- `public.event_venue_approval_requests`, proposal versions and audit history for **event-specific** venue approval.
+- `creator_create_event(...)`, `creator_update_event(...)`, `creator_event_capabilities(...)` and `event_publication_gates(...)`.
+
+The existing `event_venue_approval_requests` model is tied to one event and one venue. It is not a standing organiser-to-venue partnership and must not be repurposed or renamed to imply that it is.
+
+### 2.1 Current integration blockers
+
+1. `creator_create_event(...)` rejects a non-null `p_venue_id` unless `creator_owns_venue(p_venue_id)` is true. That helper checks an approved venue claim or an active venue staff assignment with `manage_venue`/`create_events`. It does not recognise a separate organiser partnership.
+2. `event_publication_gates(...)` currently treats a linked venue as owner-authorised, event-specifically approved, or awaiting event-specific approval. It does not recognise a persistent partnership.
+3. `events.event_type` currently has no enforced allowed-value constraint; the inspected existing records had null event_type. New writes must explicitly distinguish `venue` and `public`, while legacy rows require a compatibility path.
+4. `events.organizer_id` and `created_by` reference user identities. The event permission function does not currently include company membership permissions, even though `company_memberships` and `cs12_company_permissions(company_id)` exist.
+5. The existing event update RPC does not accept a canonical `venue_id` parameter. The exact existing wizard save sequence must be mapped before choosing a safe venue-assignment RPC contract.
+
+## 3. Product and authorization decisions
+
+### 3.1 Partnership scope
+
+- One partnership targets exactly one canonical `venues.id` (one venue/branch).
+- No automatic chain-wide or brand-wide access.
+- One organiser principal is either an individual FOMO user or a company. Exactly one principal type is populated.
+- The requester is a currently authorised user acting for that principal.
+- A partnership is a standing permission to associate that organiser principal's future Venue Events with the exact venue, subject to event-level publishing checks.
+- Partnership does not transfer venue ownership or grant venue editing, lobby editing, opening-hours editing, media editing, payout or financial-account access.
+- Partnership does not grant ticket order, buyer, attendee, payment, refund or revenue access.
+
+### 3.2 Public Event versus Venue Event
+
+These are event types, not public/private visibility values.
+
+- **Venue Event:** must target a canonical venue/branch and have an active partnership with that exact venue, or be created by a verified venue owner / explicitly authorised venue operator under the existing ownership model.
+- **Public Event:** does not require a venue partnership. It may use a custom location or a confirmed physical location according to the existing Public Event location contract. A canonical physical location alone must not force a Venue Event partnership.
+- Event visibility remains independently controlled by the existing `visibility` field (`public`, `private`, `invite_only`).
+- New event writes must set `event_type` explicitly to `venue` or `public`. Preserve a compatibility path for legacy rows where event_type is null until they are safely classified.
+
+### 3.3 Who can approve a partnership
+
+- The venue must have an approved `venue_claims` record and a currently authorised venue owner.
+- The verified owner is the default approver.
+- A delegate may approve only if the verified owner has explicitly granted a dedicated `approve_venue_partnerships` permission for that exact venue. Generic `manage_venue` or `create_events` alone must not silently grant partnership approval.
+- A pending, rejected, disputed or unverified venue claim cannot approve a partnership.
+- The organiser/requester cannot approve their own request.
+- Admin override is a separate, auditable staff action; it must not impersonate the venue owner.
+
+### 3.4 Who can request
+
+Individual principal:
+- Active organiser profile and current organiser capability.
+- Authenticated user is the organiser principal or an explicitly authorised workspace member.
+- Account is not suspended/banned and contact/identity requirements are satisfied.
+
+Company principal:
+- Company exists and has the required approved/active verification state.
+- Requesting user has an active company membership with `create_events`/ `manage_events` permission, or is an owner/administrator.
+- The company is the partnership principal; the individual requester is retained as the actor.
+
+Do not treat `profiles.account_type`, a client role flag or a submitted verification as proof of approval. Use the server-authoritative role verification and company membership/capability records.
+
+## 4. Recommended data model
+
+Use separate request, active relationship and audit records. This preserves declined/withdrawn history and prevents a request state from being confused with a granted permission.
+
+### 4.1 `event_venue_partnership_requests`
+
+Recommended columns:
+- `id uuid primary key`.
+- `venue_id uuid not null references public.venues(id)`.
+- `organiser_user_id uuid null references auth.users(id)`.
+- `organiser_company_id uuid null references public.companies(id)`.
+- `requested_by_user_id uuid not null references auth.users(id)`.
+- `purpose text not null`, `message text`, optional official portfolio URL.
+- `status text not null` with a database CHECK for the approved request lifecycle values.
+- `idempotency_key text not null` scoped to requester/principal.
+- `submitted_at`, `decided_at`, `expires_at`, `created_at`, `updated_at`.
+- `decision_actor_user_id uuid`, `decision_reason text`.
+- Exactly one of `organiser_user_id` and `organiser_company_id` must be non-null.
+
+Request lifecycle: `pending`, `more_info_requested`, `approved`, `declined`, `withdrawn`, `expired`, `cancelled`. Reconcile exact names with the project's existing status conventions before migration.
+
+A new request after decline creates a new request row; never overwrite the prior decision history.
+
+### 4.2 `event_venue_partnerships`
+
+Recommended columns:
+- `id uuid primary key`.
+- `venue_id uuid not null references public.venues(id)`.
+- `organiser_user_id uuid null references auth.users(id)`.
+- `organiser_company_id uuid null references public.companies(id)`.
+- `approved_request_id uuid not null unique references event_venue_partnership_requests(id)`.
+- `status text not null`: `active`, `suspended`, `revoked`, `expired`.
+- `granted_by_user_id uuid not null references auth.users(id)`.
+- `granted_at`, `expires_at`, `revoked_by_user_id`, `revoked_at`, `revocation_reason`, `created_at`, `updated_at`.
+- Exactly one organiser principal column is populated.
+- Partial unique indexes prevent more than one active relationship for the same user+venue or company+venue.
+
+The active relationship is created/activated in the same transaction as the approved request transition. If relationship creation fails, the request must not appear approved/connected.
+
+### 4.3 `event_venue_partnership_audit`
+
+Append-only audit events:
+- Partnership/request IDs.
+- Venue ID and organiser principal.
+- Actor user ID and actor role/scope.
+- Action, timestamp, reason and structured metadata.
+- No direct client INSERT/UPDATE/DELETE. Writes occur only through audited server-side RPCs.
+
+### 4.4 Company event ownership
+
+The live event table currently identifies organisers by user ID. To support the Organisation profile type without pretending a representative personally owns every company event:
+
+- Add nullable `organizer_company_id uuid references public.companies(id)` to `events`.
+- Keep `created_by` as the actual authenticated user who created the event.
+- Keep `organizer_id` as the individual organiser identity for existing compatibility; define its meaning for company-owned events explicitly in the migration.
+- Company-owned event access is granted through active `company_memberships` and `cs12_company_permissions(company_id)`, not by making every company member an event owner.
+- Financial, ticket, refund and analytics capabilities require the corresponding company permissions; membership alone must not grant financial access.
+- Backfill/compatibility rules must preserve every existing event's current owner and capabilities.
+
+Do not implement company event ownership until the event workspace and event-create call sequence can carry an explicit active company context. Do not infer the company from an arbitrary membership if the user belongs to multiple companies.
+
+## 5. Server-side RPC contract
+
+Use SECURITY DEFINER RPCs with fixed search paths, fully qualified object references, explicit `auth.uid()` checks, least-privilege EXECUTE grants and transaction-safe transitions.
+
+Recommended operations:
+1. `event_venue_partnership_request_create(...)` — validates the organiser principal, request capability, exact canonical venue, idempotency and duplicate pending/active requests.
+2. `event_venue_partnership_request_mine(...)` — returns only the caller's own or authorised company requests.
+3. `event_venue_partnership_request_inbox(venue_id,...)` — returns requests only to the verified owner or explicit partnership delegate for that venue.
+4. `event_venue_partnership_request_detail(request_id)` — applies the same principal/approver scope.
+5. `event_venue_partnership_request_decide(request_id, decision, reason)` — serialises concurrent decisions; rechecks current owner claim and delegated permission at commit time; atomically transitions request and grants relationship.
+6. `event_venue_partnership_request_withdraw(request_id)` — requester can withdraw only their own pending request.
+7. `event_venue_partnership_revoke(partnership_id, reason)` — verified owner or separately authorised admin action; revokes effective access immediately.
+8. `event_venue_partnerships_mine(...)` — returns active and historical connections scoped to the user's organiser/company principals.
+9. `creator_can_use_venue_for_event(organiser principal, venue_id)` — internal authorization helper; checks active partnership, principal membership and existing verified-owner/staff routes without granting venue ownership.
+
+The exact function names may be adjusted to match repository conventions before migration; behaviour and security guarantees are normative.
+
+Do not expose raw request/relationship tables for client writes. Revoke PUBLIC/anon EXECUTE from protected RPCs and grant only to the required role(s). Pin SECURITY DEFINER search paths and test effective grants.
+
+## 6. Event creation and publication integration
+
+### 6.1 Existing wizard compatibility
+
+- Keep every existing six-step screen, field, order and interaction unchanged.
+- Map the actual mobile wizard RPC sequence before implementation.
+- Preserve the existing `creator_create_event(...)` signature for existing clients where possible.
+- If an RPC v2 or a dedicated venue-assignment RPC is required, add it compatibly and migrate the client call without redesigning the wizard.
+- Never rely on a client-side venue picker as authorization.
+
+### 6.2 Draft creation and venue selection
+
+For a new Venue Event:
+- Server requires `event_type='venue'`.
+- Server requires a canonical `venue_id`.
+- Server verifies the event organiser principal has an active partnership for that exact venue, or is a verified venue owner / explicitly authorised venue operator under the existing ownership route.
+- A pending request is not sufficient.
+- Changing the venue on a draft rechecks the new venue relationship.
+- The event creator remains the event creator; the venue owner does not become event owner.
+
+For a Public Event:
+- Server requires `event_type='public'`.
+- A custom location remains supported.
+- A selected physical venue/location does not require a partnership solely because it has a canonical venue ID.
+- The app must not silently convert Public Event to Venue Event based on location selection.
+
+### 6.3 Publication gate
+
+Update `event_publication_gates(event_id)` so:
+- Venue Event passes its venue gate only when an active partnership exists for the event's organiser principal and exact `venue_id`, or a verified owner/explicitly authorised venue operator is the organiser principal.
+- Public Event does not require a venue partnership; its existing event-completeness and organiser verification gates still apply.
+- Legacy rows with null `event_type` retain the current event-specific approval/owner compatibility behaviour until classified.
+- The existing `event_venue_approval_requests` workflow remains available for legacy events and explicitly supported one-off approval cases, but it must not demand a second approval for a Venue Event already covered by an active standing partnership unless a separate product rule is approved.
+- Recheck partnership status on every publish/republish operation. A stale client cache cannot authorise publication.
+
+### 6.4 Revocation and existing events
+
+- Revocation immediately blocks new venue-dependent event creation and new venue reassignment at that venue.
+- Do not silently delete, unpublish, cancel or refund an existing published event.
+- Existing published events follow a documented dispute/continuity policy and retain historical records.
+- If a revoked relationship affects an upcoming event, show an explicit resolution state to the organiser and venue owner; do not invent an automatic refund or cancellation.
+- Historical event and ticket access remains governed by the event's existing ownership/capability and legal retention rules, not by the venue partnership alone.
+
+## 7. Permission matrix
+
+| Action | Organiser principal | Verified venue owner | Delegated partnership approver | Unrelated user |
+|---|---|---|---|---|
+| Create connection request | Yes, own authorised principal | No self-approval | No self-approval | No |
+| View request | Own principal | Own claimed venue | Exact delegated venue only | No |
+| Approve/decline | No | Yes | Only explicit partnership permission | No |
+| Use venue for new Venue Event | Active partnership | Own venue route | Only if separately granted event-creation scope | No |
+| Edit venue profile/lobby | No | Yes | Only existing venue-management grant | No |
+| View organiser orders/buyers | Event capability only | No by partnership | No by partnership | No |
+| View venue's other events/customer data | No | Existing venue permissions only | Existing scoped permissions only | No |
+| Revoke partnership | No, except withdraw pending request | Yes | Only if explicitly delegated | No |
+
+## 8. RLS, security and concurrency requirements
+
+- Enable RLS on both request and relationship tables.
+- No direct client INSERT/UPDATE/DELETE on relationship or audit records.
+- SELECT is limited to the requesting organiser principal, active company members with relevant permission, verified venue owner and exact delegated approvers.
+- Check venue claim status and approver authority at decision time, not only when loading the inbox.
+- Ensure the organiser principal is exactly one user or company; enforce with CHECK constraints.
+- Enforce one active relationship per organiser principal and venue.
+- Use idempotency keys for request creation.
+- Lock the request row and relationship key during approve/decline/revoke to prevent concurrent conflicting transitions.
+- Approval must atomically create/activate the partnership and append audit history.
+- Revocation must immediately affect the internal venue-use authorization helper.
+- Revoke PUBLIC/anon EXECUTE; authenticated access only for user RPCs.
+- Pin SECURITY DEFINER search_path and fully qualify referenced relations/functions.
+- Do not log private contact data, evidence documents or buyer information in audit metadata.
+- Keep company membership, venue ownership, partnership and event capabilities as distinct permissions.
+
+## 9. Migration and rollout sequence
+
+1. Reconcile actual six-step wizard RPC calls and the mobile client contract.
+2. Confirm exact company context selection and company-member permissions before adding company-owned events.
+3. Create request, relationship and append-only audit tables with CHECK/FK/index constraints.
+4. Add owner/delegate partnership permission management using explicit venue-owner consent.
+5. Add server-side request/list/detail/decision/withdraw/revoke RPCs and grants.
+6. Add internal `creator_can_use_venue_for_event` authorization helper.
+7. Update event creation and venue assignment backend to accept an active partnership without treating it as venue ownership.
+8. Update `event_publication_gates` for Venue Event versus Public Event while preserving legacy null event_type behaviour.
+9. Add `organizer_company_id` and company event capability support only after the company workspace context is defined and tested.
+10. Deploy in compatibility order: schema and RPCs first, client call integration second, old path removal only after telemetry confirms adoption.
+11. Run all tests in §10 before enabling the organiser Venue Connections UI.
+
+Do not backfill legacy event_type or ownership values from guesses. Produce a reviewable classification report first.
+
+## 10. Required regression and end-to-end tests
+
+- Individual organiser can request a specific venue; a different organiser cannot read that request.
+- Company member without event-management permission cannot request on behalf of a company.
+- Company owner/administrator or explicitly permitted member can request for that company.
+- Unclaimed, pending, rejected or disputed venue claim cannot approve a partnership.
+- Verified owner can approve only their own venue/branch.
+- Generic `manage_venue` staff permission alone cannot approve partnerships.
+- Explicitly delegated partnership approver can approve only the delegated venue.
+- Requester cannot approve their own request.
+- Duplicate pending request is idempotent; a declined request remains in history and a permitted resubmission creates a new request.
+- Concurrent approve/decline commits exactly one decision.
+- Approval creates one active relationship and one audit event atomically.
+- Failed relationship creation leaves the request unapproved/unconnected.
+- Active relationship permits Venue Event creation at the exact branch without granting venue edit/ownership rights.
+- Partnership for Branch A does not authorise Branch B.
+- Public Event at a confirmed physical location does not require a partnership.
+- Private/public visibility does not alter the Venue Event partnership requirement.
+- Pending, suspended, expired or revoked partnership cannot authorise new Venue Events.
+- Revocation does not silently delete, cancel or refund existing events.
+- Venue owner receives no organiser order, buyer, attendee, refund or revenue access from partnership alone.
+- Event owner and company-member capabilities are isolated by principal and event.
+- Legacy null event_type records preserve current behaviour until classified.
+- Existing six-step wizard UI remains unchanged; existing creation/editing flows pass end-to-end tests.
+
+## 11. Implementation gate
+
+**Not yet ready for production migration.**
+
+The model is now defined, but before writing the partnership migration:
+- Capture the exact mobile wizard create/edit RPC call sequence.
+- Confirm whether organisation organisers must own events as companies in the first release or may initially act through an individual organiser profile.
+- Confirm how an owner grants the dedicated partnership-approval delegate permission.
+- Review all existing venue staff and event approval flows for compatibility.
+
+Do not deploy a guessed schema or alter the existing six-step wizard to compensate for backend gaps.
