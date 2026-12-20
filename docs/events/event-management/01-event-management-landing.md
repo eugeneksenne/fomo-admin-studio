@@ -6,7 +6,7 @@ platforms:
   - Android
   - iOS
 created: "2026-12-19"
-last_updated: "2026-12-19"
+last_updated: "2026-12-20"
 ---
 
 # FOMO — Event Management
