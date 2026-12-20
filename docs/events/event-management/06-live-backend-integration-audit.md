@@ -325,6 +325,24 @@ That migration also increments `event_ticket_tiers.quantity_sold` when it create
 - Convert a reservation to sold only after verified payment and ticket issuance.
 - Ensure a failed payment, expired hold or replay cannot oversell or double-release inventory.
 
+### F-20 — Public Event confirmed coordinates are not persisted by the current create/update RPC path
+
+**Severity: High — Public Event location and map integrity blocker**
+
+The six-step Create Event specification requires Public Event organisers to enter a physical place name and address, resolve coordinates, inspect the map pin and explicitly confirm the event location. The live `events` table has nullable `latitude` and `longitude` columns, and Android `EventDraft` has latitude/longitude properties. However:
+- Android `SupabaseCreatorStudioSource.createEvent` does not include latitude or longitude in its `creator_create_event` payload.
+- The live `creator_create_event` RPC signature has no latitude/longitude arguments and does not write those columns.
+- Android `updateEvent` and live `creator_update_event` do not accept or update a canonical venue ID or confirmed coordinates.
+
+As a result, the current backend cannot persist the confirmed Public Event pin required by the six-step location specification, and venue/location edits cannot reliably update the canonical association.
+
+**Action:**
+- Preserve the six-step UX and map-confirmation flow.
+- Add a reviewed create/update contract for `record_class`, canonical venue/place association, public place name/address, confirmed latitude/longitude and timezone.
+- Validate coordinates and location-kind semantics server-side; never trust raw device GPS without explicit pin confirmation.
+- Add compatibility handling for existing events with missing coordinates.
+- Do not enable Public Event publication or venue partnership gates on assumptions about missing location data.
+
 ### F-19 — Live project has no verified venue/company fixture for partnership end-to-end testing
 
 **Severity: Medium — live E2E verification limitation**
@@ -425,4 +443,4 @@ This remains a targeted integration audit, not a full security certification.
 
 **Current gate: BLOCKED for the new product integration.**
 
-F-03 and F-04 are remediated. F-05 is remediated for the eight event-approval RPCs. F-02 (paired organiser venue selection in the existing event-create backend), F-06 and F-13 through F-18 (ticket purchase, payment, inventory, refund and sales integrity), plus F-19 (multi-user test fixtures), F-09 (company workspace/event ownership integration), F-10/F-11 (wizard source and record-class reconciliation) remain blockers. F-01 persistent partnership request/approval is implemented; F-12 direct client order/ticket writes are blocked. F-07 and F-08 still require permission and event-list contract reconciliation. The existing event-creation wizard remains protected and must not be redesigned as part of these fixes.
+F-03 and F-04 are remediated. F-05 is remediated for the eight event-approval RPCs. F-02 (paired organiser venue selection in the existing event-create backend), F-06 and F-13 through F-18 (ticket purchase, payment, inventory, refund and sales integrity), plus F-19 (multi-user test fixtures), F-09 (company workspace/event ownership integration), F-10/F-11/F-20 (wizard source, record-class and confirmed-location reconciliation) remain blockers. F-01 persistent partnership request/approval is implemented; F-12 direct client order/ticket writes are blocked. F-07 and F-08 still require permission and event-list contract reconciliation. The existing event-creation wizard remains protected and must not be redesigned as part of these fixes.
