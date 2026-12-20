@@ -38,6 +38,10 @@ The existing `event_venue_approval_requests` model is tied to one event and one 
 3. `events.event_type` currently has no enforced allowed-value constraint; the inspected existing records had null event_type. New writes must explicitly distinguish `venue` and `public`, while legacy rows require a compatibility path.
 4. `events.organizer_id` and `created_by` reference user identities. The event permission function does not currently include company membership permissions, even though `company_memberships` and `cs12_company_permissions(company_id)` exist.
 5. The existing event update RPC does not accept a canonical `venue_id` parameter. The exact existing wizard save sequence must be mapped before choosing a safe venue-assignment RPC contract.
+6. The Android client trace is now confirmed in `android/app/src/main/java/app/organicmaps/home/creatorstudio/data/SupabaseCreatorStudioSource.kt`: `createEvent` calls `creator_create_event` with `p_venue_id` and `p_event_type`; `updateEvent` calls `creator_update_event` without a venue ID. The source interface explicitly documents that this update RPC cannot relink the canonical venue.
+7. The Android app already has company onboarding and workspace selection (`CreatorOrganiserScreens.kt`, `CreatorStudioViewModel.activeCompanyId`). However, the event creation path does not pass `activeCompanyId`: `publishEvent` calls `repo.publishEvent(retryDraft)`, the repository calls `source.createEvent(retryDraft)`, and the source RPC payload has no company principal. The selected company workspace therefore does not currently establish company ownership for created events.
+8. The current `creator_event_capabilities` implementation resolves individual event owner and staff permissions; it does not grant event capabilities through `company_memberships`. The current `event_publication_gates` checks individual creator role verification, not the selected company's verification state. Company ownership, member access and company approval are therefore not wired end-to-end into event creation/publication.
+9. The Android ViewModel currently declares `WIZARD_STEPS = 9`, while the approved product direction in this workstream protects the existing six-step creation specification. This is a spec/code discrepancy to record and resolve separately; do not change the wizard UI or its steps as part of venue partnership backend work.
 
 ## 3. Product and authorization decisions
 
@@ -133,16 +137,21 @@ Append-only audit events:
 
 ### 4.4 Company event ownership
 
-The live event table currently identifies organisers by user ID. To support the Organisation profile type without pretending a representative personally owns every company event:
+The live event table currently identifies organisers by user ID. The Android app already presents company onboarding and a workspace switcher, but the event creation RPC path does not transmit the selected `activeCompanyId`. Company-owned event creation is therefore not currently implemented end-to-end.
+
+To support the Organisation profile type without pretending a representative personally owns every company event:
 
 - Add nullable `organizer_company_id uuid references public.companies(id)` to `events`.
 - Keep `created_by` as the actual authenticated user who created the event.
-- Keep `organizer_id` as the individual organiser identity for existing compatibility; define its meaning for company-owned events explicitly in the migration.
+- Keep `organizer_id` as the individual actor/organiser identity for existing compatibility; define its meaning for company-owned events explicitly in the migration.
+- Carry the selected company ID from the active workspace through ViewModel → repository → source → server RPC. The server must re-check active membership and company verification; never trust a client-selected company ID without authorization.
 - Company-owned event access is granted through active `company_memberships` and `cs12_company_permissions(company_id)`, not by making every company member an event owner.
+- Extend `creator_event_capabilities` to derive company member capabilities from the event's company principal. Owners/administrators get the existing company capability policy; other members receive only their explicit permissions.
+- Company publication must require approved company verification plus the relevant organiser/creator requirements. A draft company or pending company verification cannot publish merely because the user has an approved personal role.
 - Financial, ticket, refund and analytics capabilities require the corresponding company permissions; membership alone must not grant financial access.
 - Backfill/compatibility rules must preserve every existing event's current owner and capabilities.
 
-Do not implement company event ownership until the event workspace and event-create call sequence can carry an explicit active company context. Do not infer the company from an arbitrary membership if the user belongs to multiple companies.
+Do not implement company event ownership until the company context is explicitly carried end-to-end and its permissions are tested. Do not infer the company from an arbitrary membership if the user belongs to multiple companies.
 
 ## 5. Server-side RPC contract
 
