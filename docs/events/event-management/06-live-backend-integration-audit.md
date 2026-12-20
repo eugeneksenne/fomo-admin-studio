@@ -1,7 +1,7 @@
 ---
 title: "Event Management Live Backend Integration Audit"
 version: "1.0.0"
-status: "Read-only audit — implementation blocked pending security and contract reconciliation"
+status: "Targeted security remediation applied; product integration remains blocked pending contract reconciliation"
 project: "findlyts"
 project_ref: "mcunpkwlenpcewaovrqu"
 database: "PostgreSQL 17.6"
@@ -12,9 +12,9 @@ audit_date: "2026-12-20"
 
 ## 1. Executive result
 
-**Gate: BLOCKED — do not begin production implementation of organiser onboarding, venue partnerships or ticket-sales management until the blockers in this report are resolved and verified.**
+**Gate: BLOCKED for new product integration. The first targeted security remediation has been applied and regression assertions pass, but persistent venue partnership, venue-use authorization and authoritative ticket/payment contracts remain unresolved.**
 
-This was a read-only inspection of the live Supabase project and the current Admin Studio specifications. No database schema, production data, policies, functions or deployed application code were changed by this audit.
+The initial inspection was read-only. A subsequent targeted production security migration was applied on 2026-12-20 and recorded in the application repository at `supabase/migrations/20261220130000_event_management_profile_and_approval_security.sql`. It changed profile trigger/policy/privilege configuration and event-approval RPC grants/search paths; it did not alter application data or the six-step event wizard.
 
 The live backend already contains meaningful Creator Studio, venue-claim, event-approval and ticket-management infrastructure. The correct direction is to reuse and reconcile those contracts, not create duplicate account, venue or ticket systems.
 
@@ -116,7 +116,9 @@ The current `creator_create_event` implementation permits a non-null venue only 
 
 **Action:** Add a narrowly scoped server-side venue-use capability check based on the approved relationship, without granting venue ownership or venue-edit permissions. Ensure draft creation, editing, venue changes and publication each validate the correct scope.
 
-### F-03 — Profile privilege guard does not protect `account_type`
+### F-03 — Profile `account_type` privilege guard
+
+<badge>RESOLVED — migration applied and regression assertion passed</badge>
 
 **Severity: High — authorization gap**
 
@@ -126,9 +128,11 @@ The authenticated role has UPDATE privilege on `profiles.account_type`, and the 
 
 The event publication gate separately checks approved `creator_role_verifications`, which is an important additional control. Nevertheless, a client-controlled account-type field must not be used as an authoritative organiser permission.
 
-**Action:** Protect `account_type` through a reviewed server-only mutation path or an equivalent database guard. Audit every consumer of `account_type` and ensure it is never treated as proof of verification or capability. Add tests that attempt to self-change account type.
+**Remediation applied:** The profile trigger now rejects client-side changes to `account_type` on UPDATE and non-null `account_type` values on client INSERT. The trusted signup trigger and trusted server-side operations remain able to provision server-managed values. The live regression assertion verifies the trigger definition. The application must still treat approved creator-role verification and server capabilities—not `account_type`—as authoritative.
 
-### F-04 — Profile INSERT path needs a privilege-field guard
+### F-04 — Profile INSERT privilege boundary
+
+<badge>RESOLVED — migration applied and regression assertions passed</badge>
 
 **Severity: Critical to verify before release**
 
@@ -136,23 +140,19 @@ The live `profiles` table has a self-insert policy. The inspected privilege-fiel
 
 This establishes a potentially dangerous insert path if an authenticated account can reach a state where its profile row does not yet exist or must be recreated: the self-insert policy checks the row ID but does not itself prohibit privileged values.
 
-**Action:** Verify the Auth signup/profile provisioning path and every possible profile recreation path. Enforce safe privileged defaults on INSERT in the database, not only in the client or signup UI. Prove an ordinary user cannot insert/recreate a profile with `is_staff=true`, verified flags, elevated role, or trust values. Do not rely solely on the fact that normal signup usually creates a profile first.
+**Remediation applied:** Removed the two client profile INSERT policies and revoked INSERT from `PUBLIC`, `anon` and `authenticated`. The profile guard now also runs BEFORE INSERT OR UPDATE and rejects non-default privilege values, including `account_type`, from untrusted database roles. The existing `auth.users` → `handle_new_user()` SECURITY DEFINER signup trigger was verified to remain installed. Live assertions confirm no client INSERT privilege or INSERT policy remains.
 
-### F-05 — Event approval SECURITY DEFINER functions are executable by PUBLIC
+### F-05 — Event approval SECURITY DEFINER function grants
+
+<badge>RESOLVED FOR THE EIGHT EVENT-APPROVAL RPCS</badge>
 
 **Severity: High — security hardening required**
 
 The inspected `event_venue_approval_*` functions are SECURITY DEFINER and their ACL includes the PUBLIC execute grant (`=X`) as well as authenticated execution. They currently contain `auth.uid()` and venue-approval checks, which reduce exposure, but PUBLIC execution is unnecessary for authenticated organiser/venue-owner workflows and is not least privilege. Their configured search path is `public`.
 
-**Action:**
-- Revoke EXECUTE from PUBLIC/anon for the affected functions.
-- Grant EXECUTE only to the intended authenticated role (and service role only where explicitly required).
-- Keep explicit `auth.uid()`, ownership and `venue_can_approve` checks.
-- Use a fixed safe search path and fully qualified object references.
-- Review all SECURITY DEFINER functions exposed through the Data API, not only this family.
-- Verify effective grants after remediation.
+**Remediation applied:** EXECUTE was revoked from PUBLIC and `anon` and granted to `authenticated` for all eight `event_venue_approval_*` RPCs. Their SECURITY DEFINER search paths are now pinned to `pg_catalog, public, auth, pg_temp`. Live privilege checks confirm `anon` cannot execute any of the eight and `authenticated` can execute them. Their existing internal `auth.uid()`, ownership and venue-approver checks were retained.
 
-Do not bulk-change unrelated project functions as part of this event-management task.
+**Remaining wider project issue:** Supabase's security advisor still reports many other anonymous-executable SECURITY DEFINER functions, plus unrelated critical findings. Those were not bulk-modified because they span other product domains and require separate ownership/contract review.
 
 ### F-06 — Ticket summary is not yet a verified financial sales ledger
 
@@ -192,7 +192,7 @@ These observations are not a complete RLS certification. Grants, every policy, e
 
 ## 5. Recommended implementation sequence
 
-1. **Security first:** close F-03 and F-04; review and harden F-05; test staff self-promotion and account-type self-promotion.
+1. **Targeted security remediation:** F-03 and F-04 are remediated; F-05 is remediated for the eight event-approval RPCs. Continue with authenticated adversarial tests for staff self-promotion and account-type self-promotion, and separately triage the broader Supabase advisor findings.
 2. **Identity reconciliation:** document individual organiser use of profiles/creator_accounts/creator_role_verifications and organisation/representative use of companies/company_memberships. Confirm the exact approval state and capabilities required to enter Event Management and publish.
 3. **Venue relationship design:** define the persistent organiser-to-venue relationship and its owner approval/revocation contract. Reconcile it with, rather than duplicate or mislabel, event-specific approval requests.
 4. **Event creation integration:** update only the backend authorization/venue association contract so a paired organiser can select the canonical venue in the already-existing six-step wizard. Do not change the wizard specification or UI.
@@ -219,17 +219,16 @@ At minimum, prove:
 
 ## 7. Audit limitations
 
-This audit inspected live metadata, selected table definitions, RLS policies, function definitions/ACLs, existing specifications and Supabase security findings. It did not:
-- Execute authenticated adversarial tests as multiple real user accounts.
+This audit and follow-up remediation inspected live metadata, selected table definitions, RLS policies, function definitions/ACLs, existing specifications and Supabase security findings. It did not:
+- Execute authenticated adversarial tests as multiple real user accounts; the recorded SQL regression test is a metadata/privilege assertion, not a multi-user penetration test.
 - Inspect every function, view, storage policy, trigger or edge function in the project.
 - Trace payment-provider webhooks and settlement reconciliation end-to-end.
 - Verify the mobile application's actual RPC call sequence or deployed Creator Studio UI.
-- Apply any production changes.
 
-Therefore this is a targeted integration audit, not a full security certification.
+The live migration and its regression assertions are recorded in the application repository. This remains a targeted integration audit, not a full security certification.
 
 ## 8. Gate decision
 
-**Current gate: BLOCKED.**
+**Current gate: BLOCKED for the new product integration.**
 
-Do not start production implementation of the new persistent venue partnership or rely on current ticket-sales figures as financial totals until F-01 through F-06 are resolved and tested. The existing event-creation wizard remains protected and must not be redesigned as part of these fixes.
+F-03 and F-04 are remediated. F-05 is remediated for the eight event-approval RPCs. F-01 (persistent organiser-to-venue relationship), F-02 (paired organiser venue selection in the existing event-create backend) and F-06 (authoritative ticket/payment accounting) remain blockers. F-07 and F-08 also require permission and event-list contract reconciliation. The existing event-creation wizard remains protected and must not be redesigned as part of these fixes.
