@@ -118,7 +118,7 @@ The current `creator_create_event` implementation permits a non-null venue only 
 
 ### F-03 — Profile `account_type` privilege guard
 
-<badge>RESOLVED — migration applied and regression assertion passed</badge>
+**Status: RESOLVED — migration applied and regression assertion passed.**
 
 **Severity: High — authorization gap**
 
@@ -132,7 +132,7 @@ The event publication gate separately checks approved `creator_role_verification
 
 ### F-04 — Profile INSERT privilege boundary
 
-<badge>RESOLVED — migration applied and regression assertions passed</badge>
+**Status: RESOLVED — migration applied and regression assertions passed.**
 
 **Severity: Critical to verify before release**
 
@@ -144,7 +144,7 @@ This establishes a potentially dangerous insert path if an authenticated account
 
 ### F-05 — Event approval SECURITY DEFINER function grants
 
-<badge>RESOLVED FOR THE EIGHT EVENT-APPROVAL RPCS</badge>
+**Status: RESOLVED for the eight event-approval RPCs.**
 
 **Severity: High — security hardening required**
 
