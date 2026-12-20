@@ -57,7 +57,7 @@ The card is visually prominent but must not overwhelm the event list.
 Event Management provides these destinations without changing the existing event-creation journey:
 - **My Events** — the existing Upcoming, Live and Drafts event list described below.
 - **Ticket Sales** — a secondary, aggregate overview across events the organiser is authorised to manage. The primary sales route is to open an event and select Ticket Sales inside that event's workspace. See [Ticket Sales Management](03-ticket-sales-management.md).
-- **Venue Connections** — opens the separate venue-linking and owner-approval workflow when that module is available. A venue connection is not implied by event creation and does not grant venue ownership.
+- **Venue Connections** — opens the organiser-to-venue partnership workflow. Organisers can request a connection with a specific venue/branch; only its verified, authorised venue owner/manager can approve it. A connection does not imply venue ownership or buyer-data access. See [Venue Partnerships and Connections](05-venue-partnerships-and-connections.md).
 
 Ticket Sales may show only verified live sales data. If the ticket-order integration is unavailable for an event, show its connection state rather than zero sales.
 
