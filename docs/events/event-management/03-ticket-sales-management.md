@@ -216,7 +216,7 @@ This document is a product/UX contract, not proof that FOMO-native ticketing or 
 
 **Live integration warning (2026-12-20):** the current production backend is not ready to connect this module. The live audit in [06 — Live Backend Integration Audit](06-live-backend-integration-audit.md) records these blocking facts:
 - The Android purchase source calls `fomo_ticket_purchase_quote` and `fomo_create_ticket_order`, but those RPCs and their purchase/issuance migrations are absent from the live database.
-- The live `orders_own` policy allows authenticated direct order INSERT/UPDATE/DELETE. All order writes must be moved behind server-priced, idempotent purchase/payment/refund/return RPCs.
+- Direct client order/ticket writes have now been blocked by migration `20261220130737_event_ticket_order_write_guard_and_buyer_read.sql`; organiser and buyer order reads remain separately scoped. All order writes must use server-priced, idempotent purchase/payment/refund/return RPCs.
 - The current Android organiser order model does not expose payment status, so pending and paid orders cannot be safely distinguished in the current UI.
 - The existing `creator_refund_order` operation voids tickets and marks an order refunded but does not move money through Paystack or credit the buyer wallet. It must not be presented as a completed financial refund.
 - The repository inventory-hold migration reserves units through `quantity_sold`, which the Android tier UI labels “Sold”, and its stale-hold release function has no live scheduled job. Reserved and paid/sold units must be separated before inventory is reported.
