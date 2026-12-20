@@ -338,6 +338,6 @@ Verified:
 - Draft venue reassignment and publication gates still need the same principal/venue authorization check.
 - The actual Android company workspace context is not yet carried into the event create RPC. Company partnership requests are supported, but company-owned event creation is not thereby enabled.
 - Capture and reconcile the actual Android wizard create/edit RPC payload and the canonical Venue/Public controlled event type before changing event creation logic.
-- End-to-end multi-user tests with real organiser and venue-owner accounts remain outstanding.
+- End-to-end multi-user tests with real organiser and venue-owner accounts remain outstanding. The live project currently has one approved individual organiser but zero OTP-verified approved venue-owner claims and zero approved companies, so do not fabricate production ownership data to create a test fixture; use a disposable Supabase branch/test project.
 
 Keep manager delegation out of the initial release; any later delegation requires a separate product decision. Do not alter the existing six-step wizard screens, fields, order or behaviour to compensate for backend gaps.
