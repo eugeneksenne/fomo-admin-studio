@@ -15,3 +15,9 @@ DJ option is for tours/events, not mixes. DJ/music artist login may link social 
 
 ## Flash Drops
 Not claimable in-app; users must go to the venue to claim. Preserve this rule; do not invent remote redemption.
+
+## Full venue-owner claim contract
+
+The end-to-end screen flow, claim states, contact masking, three-attempt / 12-hour cooldown, OTP security, ownership evidence, competing claims, scoped owner permissions, reviewer governance, backend/RLS requirements and acceptance criteria are specified in [Venue Owner Claim — End-to-End Product and Implementation Specification](venue-owner-claim-workflow.md).
+
+That document is the detailed implementation contract for the venue-owner claim path. The summary above remains the high-level Creator Studio entry/navigation rule. Do not mark the flow implemented until its acceptance criteria are verified against the live application and backend.
