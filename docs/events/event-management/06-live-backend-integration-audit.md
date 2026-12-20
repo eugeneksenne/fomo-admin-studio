@@ -1,0 +1,235 @@
+---
+title: "Event Management Live Backend Integration Audit"
+version: "1.0.0"
+status: "Read-only audit — implementation blocked pending security and contract reconciliation"
+project: "findlyts"
+project_ref: "mcunpkwlenpcewaovrqu"
+database: "PostgreSQL 17.6"
+audit_date: "2026-12-20"
+---
+
+# Event Management — Live Backend Integration Audit
+
+## 1. Executive result
+
+**Gate: BLOCKED — do not begin production implementation of organiser onboarding, venue partnerships or ticket-sales management until the blockers in this report are resolved and verified.**
+
+This was a read-only inspection of the live Supabase project and the current Admin Studio specifications. No database schema, production data, policies, functions or deployed application code were changed by this audit.
+
+The live backend already contains meaningful Creator Studio, venue-claim, event-approval and ticket-management infrastructure. The correct direction is to reuse and reconcile those contracts, not create duplicate account, venue or ticket systems.
+
+However, the current backend does not yet match the newly specified persistent organiser-to-venue partnership model, and there are security/permission gaps that must be addressed before relying on the existing flows.
+
+## 2. What already exists
+
+### 2.1 Organiser identity and profile foundation
+
+Live structures observed:
+- `public.profiles` — user identity and public profile fields, including display name, bio, avatar, city, phone, email, website and social links.
+- `public.creator_accounts` — creator roles and account kind, with optional brand identity/contact fields.
+- `public.creator_role_verifications` — role-specific verification state and evidence.
+- `public.companies` and `public.company_memberships` — organisation identity, legal name, registration number, contact/social information, verification state and member roles/permissions.
+- `creator_apply_role(p_role)` — creates the creator account/role application foundation.
+- `creator_submit_verification(p_role, p_evidence)` — submits role evidence; the client can submit/re-submit but does not approve itself.
+- `creator_my_profile()` and `creator_save_profile(...)` — read and update the user's creator profile/social information.
+
+**Implication:** Individual organiser onboarding should reuse the existing FOMO profile, creator account and role-verification model. Organisation organisers should be reconciled with the existing company and company-membership model. Do not create a parallel organiser login or duplicate profile table without proving that the existing structures cannot support the agreed profile contract.
+
+**Gap:** The current role model is generic Creator Studio role application/verification. The requested organiser registration also needs an explicit organiser-facing profile completion/status experience and clear capability gates. The live objects alone do not prove that the full organiser onboarding UX, representative authority process or required access gates are implemented.
+
+### 2.2 Venue ownership and verification
+
+Live structures/functions observed:
+- `public.venues` — canonical venue records.
+- `public.venue_claims` — claimant, venue, claim status, registered contact, evidence and review state.
+- `public.creator_role_verifications` and `public.creator_verification_audit`.
+- `creator_submit_claim_v2(...)`, `creator_review_venue_claim(...)`, and the existing OTP challenge functions.
+- Claim approval requires registered-contact OTP verification and checks for an existing canonical venue owner before setting `venues.claimed_by`.
+
+**Implication:** Reuse this claim/verification workflow as the prerequisite for venue owners to approve organiser connections. Do not create a second venue-ownership or claim system.
+
+### 2.3 Event-centred approval already exists
+
+Live structures observed:
+- `public.event_venue_approval_requests` — request is tied to an `event_id`, `venue_id` and `creator_user_id`.
+- `public.event_proposal_versions` — versioned event proposal snapshots.
+- `public.event_approval_audit_log` — decision and transition history.
+- `event_venue_approval_submit`, `event_venue_approval_decide`, `event_venue_approval_inbox`, `event_venue_approval_mine`, `event_venue_approval_detail`, `event_venue_approval_resubmit`, `event_venue_approval_withdraw`, and `event_publication_gates`.
+
+The current approval flow is **event-specific**: an organiser manages an event, submits that event for approval at a venue, and the venue owner/authorised manager approves or rejects that event proposal.
+
+**Important distinction:** This is not a persistent organiser-to-venue partnership. The inspected schema did not show a durable connection record granting an organiser permission to use a venue for future events.
+
+The new product requirement is a persistent organiser-to-venue/branch connection, approved once by the verified venue owner, so the organiser can select that venue for future Venue Events. Do not mislabel the current event approval request as that persistent partnership.
+
+**Required architecture decision:** Introduce/reuse a separately governed persistent relationship only after a full schema/migration review. The event publication gate must then recognise the active relationship. Decide explicitly whether event-specific approval remains as an additional optional gate or is no longer required when a valid partnership exists. Do not silently require two approvals for the same relationship.
+
+### 2.4 Event creation and event permissions
+
+Live structures/functions observed:
+- `public.events` includes `organizer_id`, `created_by`, `venue_id`, `event_type`, `lifecycle`, `state`, `visibility`, location and timezone fields.
+- `creator_create_event(...)` creates an event draft and uses an idempotency key.
+- `creator_my_events()` returns events the user owns or has event-read capability for.
+- `creator_event_capabilities(event_id)` and `creator_has_event_capability(...)` resolve owner/team permissions.
+- Event owners currently receive a broad capability set including event read/edit, order viewing, refund management, door management and ticket scanning. Staff capabilities are derived from their venue/event assignment and permissions.
+
+**Blocking mismatch:** `creator_create_event(...)` rejects a non-owner's non-null `p_venue_id` by calling `creator_owns_venue(p_venue_id)`. The new Event Organiser flow requires selecting a canonical venue with an approved organiser-venue connection, not claiming venue ownership. Therefore the current create function cannot directly support the specified Screen 2 canonical venue selection for an ordinary paired organiser.
+
+The function can create a draft with no canonical `venue_id` if a custom `venue_name` is supplied; the event-specific approval submit function can later attach the venue. That is a different sequence from the agreed wizard contract, which selects and confirms the canonical venue in the existing location step.
+
+**Required fix:** Reconcile the server-side event-create/venue-association contract so an active, scoped organiser-venue connection authorises selection of that canonical venue. Do this behind the existing wizard interface. Do not redesign or change the six-step wizard's screens, fields, order or UX.
+
+### 2.5 Ticket sales and orders
+
+Live structures/functions observed:
+- `public.orders` includes event ID, creator ID, buyer name, amount, status, quantity, refund status, refunded timestamp, currency and timestamps.
+- `public.tickets` includes event ID, holder, status, price paid, purchase time, ticket type, order ID, scan data, transfer data and refund timestamp.
+- `creator_ticket_orders(event_id)` returns orders after checking `event.view_orders`.
+- `creator_ticket_summary(event_id)` returns ticket counts by type/status and issued, scanned, refunded and transferred counts.
+
+**Important metric gap:** The current summary function counts ticket records and statuses. It does not establish a complete payment-capture, refund settlement, chargeback or payout-ledger contract. The presence of `orders.amount` and `orders.status` alone is not proof that amounts represent captured/settled funds or that all payment states are reconciled.
+
+The current summary also does not itself prove the requested definition of confirmed paid tickets. Before exposing confirmed sales/revenue, reconcile ticket status to the authoritative order/payment state and test partial refunds, failed payments, duplicate issuance, ticket transfers and currency handling.
+
+**Implication:** The Ticket Sales specification's integration gate is correct. Implement verified ticket/order counts only where their semantics are proven. Keep gross captured sales, refunds, chargebacks and net settlement unavailable until an authoritative payment/ledger contract is identified.
+
+## 3. Findings requiring action
+
+### F-01 — Persistent venue partnership is missing from the inspected model
+
+**Severity: High — product/architecture blocker**
+
+The existing approval request is event-scoped. It does not represent an ongoing organiser-to-venue relationship that can authorise future Venue Events.
+
+**Action:**
+- Design a persistent relationship with exact venue/branch scope, organiser identity, approver, status, timestamps, audit and revocation.
+- Link approval to a verified active venue owner/manager.
+- Make event creation and publication consult that relationship.
+- Preserve event-specific approval only if product explicitly wants a second event-level consent.
+- No duplicate venue or claim records.
+
+### F-02 — Event creation rejects paired non-owner organisers
+
+**Severity: High — functional blocker**
+
+The current `creator_create_event` implementation permits a non-null venue only when `creator_owns_venue` returns true. A persistent partnership would not satisfy this predicate.
+
+**Action:** Add a narrowly scoped server-side venue-use capability check based on the approved relationship, without granting venue ownership or venue-edit permissions. Ensure draft creation, editing, venue changes and publication each validate the correct scope.
+
+### F-03 — Profile privilege guard does not protect `account_type`
+
+**Severity: High — authorization gap**
+
+The live profile privilege trigger compares many protected fields on UPDATE, including `is_staff`, `role`, `is_creator`, verification and trust fields, but does not compare `NEW.account_type` with `OLD.account_type`.
+
+The authenticated role has UPDATE privilege on `profiles.account_type`, and the column constraint allows values including `event_organiser`. The self-update RLS policy is row-scoped to the user's own profile, but row ownership alone does not protect privileged columns.
+
+The event publication gate separately checks approved `creator_role_verifications`, which is an important additional control. Nevertheless, a client-controlled account-type field must not be used as an authoritative organiser permission.
+
+**Action:** Protect `account_type` through a reviewed server-only mutation path or an equivalent database guard. Audit every consumer of `account_type` and ensure it is never treated as proof of verification or capability. Add tests that attempt to self-change account type.
+
+### F-04 — Profile INSERT path needs a privilege-field guard
+
+**Severity: Critical to verify before release**
+
+The live `profiles` table has a self-insert policy. The inspected privilege-field trigger is a BEFORE UPDATE trigger; no corresponding BEFORE INSERT protection was observed. Authenticated users have INSERT privilege on protected profile columns. The `is_staff()` helper trusts `profiles.is_staff`.
+
+This establishes a potentially dangerous insert path if an authenticated account can reach a state where its profile row does not yet exist or must be recreated: the self-insert policy checks the row ID but does not itself prohibit privileged values.
+
+**Action:** Verify the Auth signup/profile provisioning path and every possible profile recreation path. Enforce safe privileged defaults on INSERT in the database, not only in the client or signup UI. Prove an ordinary user cannot insert/recreate a profile with `is_staff=true`, verified flags, elevated role, or trust values. Do not rely solely on the fact that normal signup usually creates a profile first.
+
+### F-05 — Event approval SECURITY DEFINER functions are executable by PUBLIC
+
+**Severity: High — security hardening required**
+
+The inspected `event_venue_approval_*` functions are SECURITY DEFINER and their ACL includes the PUBLIC execute grant (`=X`) as well as authenticated execution. They currently contain `auth.uid()` and venue-approval checks, which reduce exposure, but PUBLIC execution is unnecessary for authenticated organiser/venue-owner workflows and is not least privilege. Their configured search path is `public`.
+
+**Action:**
+- Revoke EXECUTE from PUBLIC/anon for the affected functions.
+- Grant EXECUTE only to the intended authenticated role (and service role only where explicitly required).
+- Keep explicit `auth.uid()`, ownership and `venue_can_approve` checks.
+- Use a fixed safe search path and fully qualified object references.
+- Review all SECURITY DEFINER functions exposed through the Data API, not only this family.
+- Verify effective grants after remediation.
+
+Do not bulk-change unrelated project functions as part of this event-management task.
+
+### F-06 — Ticket summary is not yet a verified financial sales ledger
+
+**Severity: High — reporting blocker**
+
+`creator_ticket_summary` counts ticket records; `creator_ticket_orders` returns event orders. The inspected contract does not prove payment capture, settlement, fee, chargeback or refund accounting semantics.
+
+**Action:** Map payment provider/webhook facts, order transitions, ticket issuance and refunds to authoritative tables/functions. Define a single tested metric contract before displaying revenue or paid-ticket totals. Keep unsupported metrics unavailable, not zero.
+
+### F-07 — Broad event-owner capabilities need explicit product review
+
+**Severity: Medium/High — permission-model review**
+
+`creator_event_capabilities` grants the event owner a broad set that includes viewing orders, managing refunds, managing door operations and scanning tickets. This may be intentional for an event owner, but it must be checked against the new organiser/organisation/team model and the explicit venue-owner data boundary.
+
+**Action:** Confirm the capability matrix for individual organisers, company owners/members, venue owners, venue managers and event staff. A venue connection must not add event order/buyer/refund capabilities. Any venue access to attendee/check-in data must be a separate event-scoped grant.
+
+### F-08 — Event workspace query and lifecycle contract needs a final reconciliation
+
+**Severity: Medium — integration requirement**
+
+`creator_my_events()` is the existing organiser event-list entry point and returns up to 200 authorised events. It orders by start time descending. The management landing specification requires distinct Upcoming, Live and Drafts collections, server-authoritative lifecycle state, and a Draft list ordered by last edit.
+
+**Action:** Confirm whether the client can safely filter the returned records or whether the query contract needs status-aware pagination/filtering. Ensure the 200-row cap cannot silently hide events and Draft ordering uses a reliable updated/edited timestamp. Do not infer Live from device time.
+
+## 4. Permission and data boundaries verified
+
+Observed policies include:
+- `events_read_event_team` delegates event visibility to `creator_event_capabilities`.
+- `event_venue_approval_requests` read access is limited to the requesting creator or an account for which `venue_can_approve(venue_id)` is true.
+- Proposal versions and approval audit reads are scoped through the related request and the same creator/venue approver boundary.
+- `venue_claims` has own-claim read and staff-management policies.
+- `orders` has an owner policy on `creator_id = auth.uid()`; the ticket-order RPC uses event capability checks.
+- `tickets` holder read is scoped to `auth.uid() = holder_id`.
+
+These observations are not a complete RLS certification. Grants, every policy, every relevant function, views, triggers, storage access and cross-role behaviour still require test coverage.
+
+## 5. Recommended implementation sequence
+
+1. **Security first:** close F-03 and F-04; review and harden F-05; test staff self-promotion and account-type self-promotion.
+2. **Identity reconciliation:** document individual organiser use of profiles/creator_accounts/creator_role_verifications and organisation/representative use of companies/company_memberships. Confirm the exact approval state and capabilities required to enter Event Management and publish.
+3. **Venue relationship design:** define the persistent organiser-to-venue relationship and its owner approval/revocation contract. Reconcile it with, rather than duplicate or mislabel, event-specific approval requests.
+4. **Event creation integration:** update only the backend authorization/venue association contract so a paired organiser can select the canonical venue in the already-existing six-step wizard. Do not change the wizard specification or UI.
+5. **Ticket sales contract:** reconcile orders, tickets, provider payment states, refunds and settlement. Implement only metrics proven by authoritative records.
+6. **Event workspace integration:** use existing event identity and capabilities; verify lifecycle filtering, pagination, drafts, event-scoped sales and attendee privacy.
+7. **Verification:** run SQL/RLS tests, RPC authorization tests, concurrency/idempotency tests, cross-account isolation tests and end-to-end flows for organiser, company representative, venue owner, venue manager, event staff and unrelated user.
+
+## 6. Required test matrix
+
+At minimum, prove:
+- Ordinary user cannot self-promote to staff, verified organiser or venue owner by direct profile INSERT/UPDATE.
+- Organiser profile application cannot approve itself.
+- Pending/rejected/suspended organiser cannot publish.
+- Unclaimed, disputed or unverified venue cannot approve a connection.
+- Venue owner can approve only their own claimed venue/branch or explicitly authorised venue scope.
+- Organiser A cannot see Organiser B's private connection requests, event orders or attendee data.
+- A venue owner does not receive organiser ticket/buyer data merely because a venue connection is active.
+- A paired organiser can create/select a Venue Event at the approved branch without acquiring venue ownership or edit rights.
+- Revocation blocks new venue-dependent actions but does not silently delete/cancel existing events.
+- A concurrent approve/reject attempt results in exactly one valid decision.
+- Duplicate request and event creation retries are idempotent.
+- Ticket counts and financial metrics reconcile against source order/payment/ticket records, including refunds and failed payments.
+- Event list pagination cannot hide authorised events.
+
+## 7. Audit limitations
+
+This audit inspected live metadata, selected table definitions, RLS policies, function definitions/ACLs, existing specifications and Supabase security findings. It did not:
+- Execute authenticated adversarial tests as multiple real user accounts.
+- Inspect every function, view, storage policy, trigger or edge function in the project.
+- Trace payment-provider webhooks and settlement reconciliation end-to-end.
+- Verify the mobile application's actual RPC call sequence or deployed Creator Studio UI.
+- Apply any production changes.
+
+Therefore this is a targeted integration audit, not a full security certification.
+
+## 8. Gate decision
+
+**Current gate: BLOCKED.**
+
+Do not start production implementation of the new persistent venue partnership or rely on current ticket-sales figures as financial totals until F-01 through F-06 are resolved and tested. The existing event-creation wizard remains protected and must not be redesigned as part of these fixes.
