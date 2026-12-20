@@ -154,6 +154,37 @@ The inspected `event_venue_approval_*` functions are SECURITY DEFINER and their 
 
 **Remaining wider project issue:** Supabase's security advisor still reports many other anonymous-executable SECURITY DEFINER functions, plus unrelated critical findings. Those were not bulk-modified because they span other product domains and require separate ownership/contract review.
 
+### F-09 — Company workspace is not connected to event ownership or publishing
+
+**Severity: High — organisation organiser blocker**
+
+The Android Creator Studio already supports company creation, company verification, membership invitations, company switching and an `activeCompanyId` workspace context. However, the event creation path does not carry that company context:
+- `CreatorStudioViewModel.publishEvent()` calls `repo.publishEvent(retryDraft)`.
+- `CreatorStudioRepository.publishEvent()` calls `source.createEvent(retryDraft)`.
+- `SupabaseCreatorStudioSource.createEvent()` calls `creator_create_event` without a company ID.
+- `creator_event_capabilities` resolves individual event owner and staff capabilities, not company membership.
+- `event_publication_gates` checks individual creator role verification, not company verification.
+
+As a result, selecting a company workspace does not currently establish company ownership for events, and company verification/member permissions are not proven to govern event creation, access or publication.
+
+**Action:**
+- Carry the selected company principal end-to-end from ViewModel to repository, source and server RPC.
+- Add an explicit company principal to company-owned events while preserving `created_by` as the actual user actor.
+- Extend event capabilities to check active company membership and the company's explicit permissions.
+- Require approved company verification before company-owned events can publish.
+- Keep financial, refund, ticket and analytics access limited to the corresponding company permissions.
+- Never infer the active company from whichever membership happens to be returned first.
+
+### F-10 — Wizard step-count specification/client discrepancy
+
+**Severity: Medium — protected UX contract reconciliation**
+
+The current Android `CreatorStudioViewModel` declares `WIZARD_STEPS = 9` and describes a nine-stage wizard, while the approved Event Management workstream explicitly protects the already-built six-step Create Event specification.
+
+This audit does not change the wizard. The discrepancy must be reconciled against the canonical product specification and the current shipped UI before any client integration work. A backend partnership change must not silently add, remove, reorder or redesign wizard screens.
+
+**Action:** Record the actual shipped screen sequence and map its existing `EventDraft` fields and RPC payloads to the canonical six-step specification. Resolve documentation/count drift without changing the user's approved flow unless separately authorised.
+
 ### F-06 — Ticket summary is not yet a verified financial sales ledger
 
 **Severity: High — reporting blocker**
@@ -216,6 +247,10 @@ At minimum, prove:
 - Duplicate request and event creation retries are idempotent.
 - Ticket counts and financial metrics reconcile against source order/payment/ticket records, including refunds and failed payments.
 - Event list pagination cannot hide authorised events.
+- Selecting a company workspace carries the exact company ID through event creation; an unrelated or inactive company member cannot create/manage the company's events.
+- A draft/unverified company cannot publish; an approved company still requires the user's applicable organiser capability.
+- Company members receive only their explicit event/ticket/financial capabilities; membership alone never grants refund or financial access.
+- The actual Android event wizard step sequence and canonical product specification are reconciled without changing the protected wizard UI.
 
 ## 7. Audit limitations
 
@@ -235,4 +270,4 @@ This remains a targeted integration audit, not a full security certification.
 
 **Current gate: BLOCKED for the new product integration.**
 
-F-03 and F-04 are remediated. F-05 is remediated for the eight event-approval RPCs. F-01 (persistent organiser-to-venue relationship), F-02 (paired organiser venue selection in the existing event-create backend) and F-06 (authoritative ticket/payment accounting) remain blockers. F-07 and F-08 also require permission and event-list contract reconciliation. The existing event-creation wizard remains protected and must not be redesigned as part of these fixes.
+F-03 and F-04 are remediated. F-05 is remediated for the eight event-approval RPCs. F-01 (persistent organiser-to-venue relationship), F-02 (paired organiser venue selection in the existing event-create backend), F-06 (authoritative ticket/payment accounting) and F-09 (company workspace/event ownership integration) remain blockers. F-07 and F-08 also require permission and event-list contract reconciliation. F-10 must be reconciled before any client-side wizard integration, without changing the protected wizard UI. The existing event-creation wizard remains protected and must not be redesigned as part of these fixes.
