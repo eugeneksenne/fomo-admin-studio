@@ -17,6 +17,7 @@ This folder defines the organiser onboarding and Event Management experience sur
 3. [Event Management Detail](02-event-management-detail.md) — the event-specific operational workspace.
 4. [Ticket Sales Management](03-ticket-sales-management.md) — event-scoped sales as the primary route and the universal aggregate as secondary.
 5. [Venue Partnerships and Connections](05-venue-partnerships-and-connections.md) — organiser requests, venue-owner approval, relationship scope and revocation.
+6. [Live Backend Integration Audit](06-live-backend-integration-audit.md) — verified existing Supabase capabilities, integration gaps, security blockers and implementation sequence.
 
 ## End-to-end relationship
 
