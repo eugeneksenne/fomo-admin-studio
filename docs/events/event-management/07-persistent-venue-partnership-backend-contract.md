@@ -11,7 +11,7 @@ last_updated: "2026-12-20"
 
 ## 1. Purpose and implementation boundary
 
-Define the backend model that lets an Event Organiser request a lasting relationship with one canonical venue/branch, receive explicit approval from its verified owner (or an explicitly delegated partnership approver), and create future Venue Events at that venue.
+Define the backend model that lets an Event Organiser request a lasting relationship with one canonical venue/branch, receive explicit approval from its verified venue owner, and create future Venue Events at that venue.
 
 This contract reconciles the live Supabase schema observed on 2026-12-20. It is a proposed implementation contract, not a claim that these tables or RPCs already exist.
 
@@ -69,8 +69,8 @@ These are controlled event-type values, not public/private visibility values.
 ### 3.3 Who can approve a partnership
 
 - The venue must have an approved `venue_claims` record and a currently authorised venue owner.
-- The verified owner is the default approver.
-- A delegate may approve only if the verified owner has explicitly granted a dedicated `approve_venue_partnerships` permission for that exact venue. Generic `manage_venue` or `create_events` alone must not silently grant partnership approval.
+- Only the verified owner who holds the approved canonical venue claim may approve or decline in the initial release.
+- Venue staff/managers cannot approve partnerships in the initial release. Any future delegation requires a separate explicit owner-granted permission and product approval; generic `manage_venue` or `create_events` must never silently grant partnership approval.
 - A pending, rejected, disputed or unverified venue claim cannot approve a partnership.
 - The organiser/requester cannot approve their own request.
 - Admin override is a separate, auditable staff action; it must not impersonate the venue owner.
@@ -162,9 +162,9 @@ Use SECURITY DEFINER RPCs with fixed search paths, fully qualified object refere
 Recommended operations:
 1. `event_venue_partnership_request_create(...)` — validates the organiser principal, request capability, exact canonical venue, idempotency and duplicate pending/active requests.
 2. `event_venue_partnership_request_mine(...)` — returns only the caller's own or authorised company requests.
-3. `event_venue_partnership_request_inbox(venue_id,...)` — returns requests only to the verified owner or explicit partnership delegate for that venue.
+3. `event_venue_partnership_request_inbox(venue_id,...)` — returns requests only to the verified owner of that exact venue.
 4. `event_venue_partnership_request_detail(request_id)` — applies the same principal/approver scope.
-5. `event_venue_partnership_request_decide(request_id, decision, reason)` — serialises concurrent decisions; rechecks current owner claim and delegated permission at commit time; atomically transitions request and grants relationship.
+5. `event_venue_partnership_request_decide(request_id, decision, reason)` — serialises concurrent decisions; rechecks the current approved owner claim at commit time; atomically transitions request and grants relationship.
 6. `event_venue_partnership_request_withdraw(request_id)` — requester can withdraw only their own pending request.
 7. `event_venue_partnership_revoke(partnership_id, reason)` — verified owner or separately authorised admin action; revokes effective access immediately.
 8. `event_venue_partnerships_mine(...)` — returns active and historical connections scoped to the user's organiser/company principals.
@@ -220,22 +220,22 @@ Update `event_publication_gates(event_id)` so:
 
 ## 7. Permission matrix
 
-| Action | Organiser principal | Verified venue owner | Delegated partnership approver | Unrelated user |
+| Action | Organiser principal | Verified venue owner | Venue staff/manager | Unrelated user |
 |---|---|---|---|---|
 | Create connection request | Yes, own authorised principal | No self-approval | No self-approval | No |
-| View request | Own principal | Own claimed venue | Exact delegated venue only | No |
-| Approve/decline | No | Yes | Only explicit partnership permission | No |
+| View request | Own principal | Own claimed venue | No in initial release | No |
+| Approve/decline | No | Yes | No in initial release | No |
 | Use venue for new Venue Event | Active partnership | Own venue route | Only if separately granted event-creation scope | No |
 | Edit venue profile/lobby | No | Yes | Only existing venue-management grant | No |
 | View organiser orders/buyers | Event capability only | No by partnership | No by partnership | No |
 | View venue's other events/customer data | No | Existing venue permissions only | Existing scoped permissions only | No |
-| Revoke partnership | No, except withdraw pending request | Yes | Only if explicitly delegated | No |
+| Revoke partnership | No, except withdraw pending request | Yes | No in initial release | No |
 
 ## 8. RLS, security and concurrency requirements
 
 - Enable RLS on both request and relationship tables.
 - No direct client INSERT/UPDATE/DELETE on relationship or audit records.
-- SELECT is limited to the requesting organiser principal, active company members with relevant permission, verified venue owner and exact delegated approvers.
+- SELECT is limited to the requesting organiser principal, active company members with relevant permission and the verified owner of the exact venue.
 - Check venue claim status and approver authority at decision time, not only when loading the inbox.
 - Ensure the organiser principal is exactly one user or company; enforce with CHECK constraints.
 - Enforce one active relationship per organiser principal and venue.
@@ -253,7 +253,7 @@ Update `event_publication_gates(event_id)` so:
 1. Reconcile the approved wizard sequence and field mapping against the canonical Event Management master, field matrix and actual Android client. The controlled Venue/Public value must reach the backend without changing the protected wizard UX unless separately authorised.
 2. Confirm exact company context selection and company-member permissions before adding company-owned events.
 3. Create request, relationship and append-only audit tables with CHECK/FK/index constraints.
-4. Add owner/delegate partnership permission management using explicit venue-owner consent.
+4. Enforce verified venue-owner-only approval for the initial release; do not add a manager delegation permission in this migration.
 5. Add server-side request/list/detail/decision/withdraw/revoke RPCs and grants.
 6. Add internal `creator_can_use_venue_for_event` authorization helper.
 7. Update event creation and venue assignment backend to accept an active partnership without treating it as venue ownership.
@@ -272,7 +272,7 @@ Do not backfill legacy event_type or ownership values from guesses. Produce a re
 - Unclaimed, pending, rejected or disputed venue claim cannot approve a partnership.
 - Verified owner can approve only their own venue/branch.
 - Generic `manage_venue` staff permission alone cannot approve partnerships.
-- Explicitly delegated partnership approver can approve only the delegated venue.
+- Venue staff/managers cannot approve partnerships in the initial release.
 - Requester cannot approve their own request.
 - Duplicate pending request is idempotent; a declined request remains in history and a permitted resubmission creates a new request.
 - Concurrent approve/decline commits exactly one decision.
@@ -297,7 +297,7 @@ Do not backfill legacy event_type or ownership values from guesses. Produce a re
 The model is now defined, but before writing the partnership migration:
 - Capture the exact mobile wizard create/edit RPC call sequence.
 - Confirm whether organisation organisers must own events as companies in the first release or may initially act through an individual organiser profile.
-- Confirm how an owner grants the dedicated partnership-approval delegate permission.
+- Keep manager delegation out of the initial release; any later delegation requires a separate product decision.
 - Review all existing venue staff and event approval flows for compatibility.
 
 Do not deploy a guessed schema or alter the existing six-step wizard to compensate for backend gaps.
