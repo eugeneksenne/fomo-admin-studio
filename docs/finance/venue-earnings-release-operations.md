@@ -43,9 +43,9 @@ The default policy blocks every release. A manual release requires an active app
 
 ## Admin Studio implementation
 
-The focused finance module in `eugeneksenne/fomo-admin-studio-app` now provides the pending/held/partially available evidence queue, venue/order context, policy version, amount and reason; per-dimension evidence updates; TOTP step-up; dimension-specific staff permissions; non-sensitive evidence references and notes; and audit history display.
+The focused finance module in `eugeneksenne/fomo-admin-studio-app` now provides the pending/held/partially available evidence queue, venue/order context, policy version, amount and reason; per-dimension evidence updates; TOTP step-up; dimension-specific staff permissions; non-sensitive evidence references and notes; audit history display; and an independent manual-release approval action that is shown only when the active policy is `manual`.
 
-The broader Admin Studio shell and policy administration remain separate work. The UI must continue to provide:
+The broader Admin Studio shell and policy administration remain separate work. Manual release approval requires `finance.release_approval` or `super_user`, a fresh TOTP AAL2 session, and a different actor from every evidence reviewer on that decision. The SQL wrapper enforces this separation of duties and uses an idempotency key. The UI must continue to provide:
 - Pending/held/partially available earnings queue with venue, order, amount, policy version and reason.
 - Evidence references and review history (never raw card credentials or identity documents).
 - Separate permissions for settlement review, risk clearance and release approval.
