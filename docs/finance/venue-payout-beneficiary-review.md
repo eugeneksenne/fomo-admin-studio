@@ -1,6 +1,6 @@
 # Venue Payout Beneficiary Review
 
-**Status:** Backend contract in Findlyts source; Admin Studio review UI is still a required implementation task.  
+**Status:** Backend contract in Findlyts source; a focused finance review UI is now present in `eugeneksenne/fomo-admin-studio-app`. Runtime verification, initial staff bootstrap, full Staff & Security management and approved KYC evidence integration remain outstanding.  
 **Permission:** `finance.beneficiary_review` (or `super_user`)  
 **Authentication:** Recent TOTP MFA (AAL2, within five minutes)  
 **Source of truth:** `fomo_venue_payout_beneficiaries` in Supabase.
@@ -58,4 +58,4 @@ No bank-account fallback is permitted in the Venue Owner payout experience. The 
 
 `fomo_platform_staff_memberships` is fail-closed. No platform finance reviewer is implicitly created from a profile or venue role. The initial `super_user` membership must be provisioned through a trusted service-role operation after the platform operator is verified. Do not ship the Admin Studio review screen as usable until that membership exists and the permission checks are tested.
 
-**Current gap:** This repository contains the review specification only. The Admin Studio queue UI, staff membership management UI and operational KYC evidence workflow still need implementation. The backend actions and database contract live in `eugeneksenne/findlyts_official`.
+**Current gap:** The focused beneficiary-review UI now exists in `eugeneksenne/fomo-admin-studio-app` and calls the protected Edge Function using only the public Supabase key and signed-in user session. It supports queue refresh, fresh TOTP step-up, approve/reject/suspend decisions and non-sensitive review notes. The broader Admin Studio shell, staff membership management UI, initial Super User bootstrap and approved KYC evidence workflow still need implementation. The backend actions and database contract live in `eugeneksenne/findlyts_official`.
