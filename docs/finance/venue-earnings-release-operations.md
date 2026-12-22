@@ -1,0 +1,64 @@
+# Venue Earnings Release Operations
+
+**Status:** Database release-policy contract is committed in Findlyts source; no production release policy or worker is enabled.  
+**Authority:** Service-role-only operations. No client or venue owner can release pending earnings.
+
+## Default state
+
+The initial ZA/ZAR policy is version 1 with:
+
+- `release_mode = hold_all`
+- `reserve_bps = 10000` (full reserve)
+- Provider settlement confirmation required
+- Event completion required
+- Refund-window expiry required
+- Risk clearance required
+- Verified individual beneficiary required
+
+This is intentionally fail-closed. Card linking, beneficiary approval or a successful customer charge does not make ticket proceeds withdrawable.
+
+## Required release evidence
+
+Before any policy can move from `hold_all`, the platform must have an approved operating policy and a trusted source for each gate:
+
+1. **Provider settlement:** confirmed settlement into the correct Findlyts merchant balance, with a provider settlement reference. A successful card charge alone is not settlement confirmation.
+2. **Event completion:** trusted event operations confirmation; not a device clock or venue-owner self-attestation.
+3. **Refund exposure:** configured refund window elapsed, no pending/completed ticket returns, refunds or chargebacks.
+4. **Risk:** risk/compliance state explicitly cleared.
+5. **Beneficiary:** the individual Venue Owner has an approved beneficiary record.
+6. **Policy:** active country/currency policy version, release mode and reserve are approved.
+
+The release decision stores the policy version, gate states, expected release timestamp (only when known), reason and audit history.
+
+## Server operations
+
+The Findlyts database exposes service-role-only functions:
+
+- `fomo_venue_earnings_release_update_state` — records trusted provider settlement, event, refund-window and risk states. A confirmed settlement requires a settlement reference.
+- `fomo_venue_earnings_release_apply` — creates an immutable `TICKET_SALE_RELEASE` ledger entry, moves the approved amount from pending to available, preserves total earned, and records an audit/owner notification.
+- `fomo_venue_ticket_sale_credit` — credits successful venue sales to pending balance and creates a release decision.
+
+The default policy blocks every release. A manual release requires an active approved policy, all configured gates, beneficiary approval, a unique idempotency key and a non-sensitive reason. Automatic policy mode only releases when the trusted state-update path runs after all gates pass; a scheduled sweep/worker is still required for time-based reevaluation.
+
+## Required Admin Studio work
+
+The UI must provide:
+- Pending/held/partially available earnings queue with venue, order, amount, policy version and reason.
+- Evidence references and review history (never raw card credentials or identity documents).
+- Separate permissions for settlement review, risk clearance and release approval.
+- MFA step-up and dual control for policy changes and manual release.
+- Preview of pending, released, reserved and available amounts before approval.
+- Immutable audit trail and owner notification.
+- A visible warning that an approved card recipient does not guarantee ZAR transfer eligibility.
+
+No single reviewer should be able to fabricate provider settlement confirmation and approve the release without the required evidence and audit.
+
+## Explicit blockers
+
+- No Paystack settlement-report reconciliation integration is connected to the release-state function.
+- No scheduled release sweep/worker is deployed.
+- No post-release chargeback receivable/recovery workflow is implemented; therefore the release policy must remain closed until that path is designed and tested.
+- No Admin Studio earnings-release queue UI exists yet.
+- No live migration has been applied and no production policy has been enabled.
+
+Do not set the policy to `manual` or `automatic`, reduce the reserve, or release funds until all blockers are resolved and adversarial tests pass.
